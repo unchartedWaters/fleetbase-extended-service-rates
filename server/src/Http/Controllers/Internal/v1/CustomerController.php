@@ -33,6 +33,22 @@ class CustomerController extends ConsoleController
         ));
     }
 
+    /**
+     * Fleet-Ops customers whose name contains q, to put one on a profile (profile is that profile's key).
+     */
+    public function contacts(Request $request): JsonResponse
+    {
+        $refused = Authorizer::refusal($request, Authorizer::RATE_LISTS);
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        return $this->respond(fn () => ['customers' => (new Customers($this->company()))->find(
+            self::query($request, 'profile'),
+            self::query($request, 'q'),
+        )]);
+    }
+
     public function show(Request $request, string $uuid): JsonResponse
     {
         $refused = Authorizer::refusal($request, Authorizer::PROFILES, Authorizer::RATE_LISTS);

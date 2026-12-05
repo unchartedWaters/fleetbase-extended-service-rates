@@ -9,6 +9,8 @@ export default class NewProfileController extends Controller {
     @service notifications;
     @service intl;
 
+    queryParams = ['from'];
+    from = null;
     dirty = false;
 
     @action setDirty(dirty) {
