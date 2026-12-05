@@ -29,7 +29,7 @@ final class OrderFormOptions
      *     enabled: bool,
      *     service_rates: list<array{key: string, name: string}>,
      *     rows: list<array{uuid: string, label: string}>,
-     *     attributes: list<array{key: string, label: string, type: string}>
+     *     attributes: list<array{key: string, label: string, type: string, choices: list<array{key: string, label: string}>, unit: string|null}>
      * }
      */
     public function for(?string $customerUuid): array
@@ -61,10 +61,16 @@ final class OrderFormOptions
         $attributes = [];
         foreach (R::items($normalized['attributes']) as $attribute) {
             if (($attribute['scope'] ?? null) === 'order') {
+                $choices = [];
+                foreach (R::items($attribute['choices'] ?? []) as $option) {
+                    $choices[] = ['key' => R::text($option['key']), 'label' => R::text($option['name'])];
+                }
                 $attributes[] = [
-                    'key'   => R::text($attribute['key']),
-                    'label' => R::text($attribute['name']),
-                    'type'  => R::text($attribute['type']),
+                    'key'     => R::text($attribute['key']),
+                    'label'   => R::text($attribute['name']),
+                    'type'    => R::text($attribute['type']),
+                    'choices' => $choices,
+                    'unit'    => is_string($attribute['unit'] ?? null) ? $attribute['unit'] : null,
                 ];
             }
         }

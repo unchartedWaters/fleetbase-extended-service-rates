@@ -1,6 +1,10 @@
 <span hidden {{did-update this.customerChanged this.customerUuid}}></span>
 {{#if this.enabled}}
     <div class="mt-4 space-y-3" data-test-esr-inputs>
+        <div>
+            <h3 class="text-base font-semibold text-gray-900 dark:text-white" data-test-esr-heading>{{t "extended-service-rates.order-form.title"}}</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400">{{t "extended-service-rates.order-form.help"}}</p>
+        </div>
         {{#if (gt this.serviceRates.length 1)}}
             <div>
                 <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="esr-service-rate">{{t "extended-service-rates.order-form.service-rate"}}</label>
@@ -11,7 +15,11 @@
                     {{/each}}
                 </select>
                 {{#if this.serviceRateMissing}}
-                    <div class="mt-1 text-sm text-red-700 dark:text-red-300" role="alert" data-test-esr-service-rate-required>{{t "extended-service-rates.order-form.service-rate-required"}}</div>
+                    <div
+                        class="mt-1 text-sm {{if this.serviceRateTouched 'text-red-700 dark:text-red-300' 'text-gray-500 dark:text-gray-400'}}"
+                        role={{if this.serviceRateTouched "alert"}}
+                        data-test-esr-service-rate-required
+                    >{{t "extended-service-rates.order-form.service-rate-required"}}</div>
                 {{/if}}
             </div>
         {{/if}}
@@ -28,14 +36,40 @@
         {{/if}}
         {{#each this.optionAttributes as |attribute|}}
             <div>
-                <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="esr-attribute-{{attribute.key}}">{{attribute.label}}</label>
-                <input
-                    id="esr-attribute-{{attribute.key}}"
-                    type={{if (eq attribute.type "number") "number" "text"}}
-                    class="form-input form-input-sm w-full"
-                    data-test-esr-attribute={{attribute.key}}
-                    {{on "input" (fn this.setAttribute attribute)}}
-                />
+                {{#if (eq attribute.type "boolean")}}
+                    <label class="flex items-center text-sm font-semibold text-gray-700 dark:text-gray-200">
+                        <input type="checkbox" class="form-checkbox mr-2" data-test-esr-attribute={{attribute.key}} {{on "change" (fn this.setAttribute attribute)}} />
+                        {{attribute.label}}
+                    </label>
+                {{else}}
+                    <label class="text-sm font-semibold text-gray-700 dark:text-gray-200" for="esr-attribute-{{attribute.key}}">{{attribute.label}}</label>
+                    {{#if (eq attribute.type "choice")}}
+                        <select
+                            id="esr-attribute-{{attribute.key}}"
+                            class="form-select form-input-sm w-full"
+                            data-test-esr-attribute={{attribute.key}}
+                            {{on "change" (fn this.setAttribute attribute)}}
+                        >
+                            <option value=""></option>
+                            {{#each attribute.choices as |choice|}}
+                                <option value={{choice.key}}>{{choice.label}}</option>
+                            {{/each}}
+                        </select>
+                    {{else}}
+                        <div class="flex items-center">
+                            <input
+                                id="esr-attribute-{{attribute.key}}"
+                                type={{if (eq attribute.type "number") "number" "text"}}
+                                class="form-input form-input-sm w-full"
+                                data-test-esr-attribute={{attribute.key}}
+                                {{on "input" (fn this.setAttribute attribute)}}
+                            />
+                            {{#if attribute.unit}}
+                                <span class="ml-2 text-sm text-gray-500 dark:text-gray-400" data-test-esr-attribute-unit={{attribute.key}}>{{attribute.unit}}</span>
+                            {{/if}}
+                        </div>
+                    {{/if}}
+                {{/if}}
             </div>
         {{/each}}
     </div>

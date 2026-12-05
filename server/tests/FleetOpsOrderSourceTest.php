@@ -53,6 +53,14 @@ test('a purchase rate on the order means it is already purchased; another custom
         ->and($subject->entities)->toBe([]);
 });
 
+test('a contact stored with a leading backslash, as Fleet-Ops 0.9 does, is a contact', function () {
+    FleetOpsDoubles::order('a', ['customer_type' => '\\Fleetbase\\FleetOps\\Models\\Contact']);
+
+    $subject = (new FleetOpsOrderSource())->subject(Database::company('a'), Database::order('a'));
+
+    expect($subject->customerIsContact)->toBeTrue();
+});
+
 test('another company\'s, deleted and unknown orders give null', function () {
     $source = new FleetOpsOrderSource();
     FleetOpsDoubles::order('a', ['deleted_at' => '2027-01-01 00:00:00']);

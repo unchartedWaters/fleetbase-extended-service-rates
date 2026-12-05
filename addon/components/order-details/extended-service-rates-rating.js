@@ -31,6 +31,12 @@ export default class OrderDetailsExtendedServiceRatesRatingComponent extends Com
         return formatMoney(this.rating?.quote?.amount, this.rating?.quote?.currency);
     }
 
+    get lines() {
+        const { lines, currency } = this.rating?.quote ?? {};
+
+        return (lines ?? []).map((line) => ({ name: line.name, amount: formatMoney(line.amount, currency) }));
+    }
+
     get message() {
         return this.rating?.problem ? ratingMessage(this.intl, this.rating.problem) : this.intl.t(`extended-service-rates.order-rating.${this.status}`);
     }

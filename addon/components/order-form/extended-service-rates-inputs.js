@@ -23,6 +23,8 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     @tracked attributes = {};
 
     @tracked failure = null;
+    // The reminder to choose a rate method turns red only once the user has changed the field.
+    @tracked serviceRateTouched = false;
 
     #load = 0;
 
@@ -125,6 +127,7 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
 
     @action setServiceRate(event) {
         this.serviceRate = event.target.value;
+        this.serviceRateTouched = true;
         this.write();
     }
 
@@ -134,9 +137,16 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     }
 
     @action setAttribute(attribute, event) {
-        const { value } = event.target;
+        const { value, checked } = event.target;
         const next = { ...this.attributes };
-        if (value === '') {
+        if (attribute.type === 'boolean') {
+            // an unchecked box is the same as no value, as in the profile
+            if (checked) {
+                next[attribute.key] = true;
+            } else {
+                delete next[attribute.key];
+            }
+        } else if (value === '') {
             delete next[attribute.key];
         } else {
             next[attribute.key] = attribute.type === 'number' ? Number(value) : value;

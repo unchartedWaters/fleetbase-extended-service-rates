@@ -168,8 +168,10 @@ extended-service-rates:
     too-many: "Send at most {max}."
   order-form:
     choose: Choose
+    help: "Choose how this order is priced."
     reload: Try again
-    route-row: Route row
+    route-row: Rate list row
+    title: Extended Service Rates
     service-rate: Rate method
     service-rate-required: Choose a rate method. The order cannot be priced without one.
   order-rating:
