@@ -62,8 +62,8 @@ final class OrderFormOptions
         foreach (R::items($normalized['attributes']) as $attribute) {
             if (($attribute['scope'] ?? null) === 'order') {
                 $choices = [];
-                foreach (R::items($attribute['choices'] ?? []) as $choice) {
-                    $choices[] = ['key' => R::text($choice['key']), 'label' => R::text($choice['name'])];
+                foreach (R::items($attribute['choices'] ?? []) as $option) {
+                    $choices[] = ['key' => R::text($option['key']), 'label' => R::text($option['name'])];
                 }
                 $attributes[] = [
                     'key'     => R::text($attribute['key']),
