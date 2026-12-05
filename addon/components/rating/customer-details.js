@@ -52,6 +52,8 @@ export default class RatingCustomerDetailsComponent extends Component {
     get overrides() {
         return (this.args.customer?.overrides ?? []).map((override) => ({
             path: override.path,
+            // the code path in words; the path itself stays as the tooltip
+            name: override.path.replaceAll('_', ' ').split('.').join(' › '),
             value: formatValue(override.path, override.value, this.currency),
             default: override.default === null || override.default === undefined ? null : formatValue(override.path, override.default, this.currency),
             change: override.change ? { value: formatValue(override.path, override.change.value, this.currency), from: override.change.effective_from } : null,

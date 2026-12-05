@@ -208,6 +208,28 @@ module('Integration | Component | rating/quote-preview', (hooks) => {
         assert.dom('[data-test-price]').isDisabled();
     });
 
+    test('with one rate method it is chosen, and with several the button says why it waits', async function (assert) {
+        this.definition = { ...this.definition, service_rates: [this.definition.service_rates[0]] };
+        await render(hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
+
+        assert.dom('[data-test-service-rate]').hasValue(this.definition.service_rates[0].key);
+        assert.dom('[data-test-price-hint]').doesNotExist();
+
+        this.definition = fixture('profile').version.definition;
+        await render(hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
+
+        assert.dom('[data-test-service-rate]').hasValue('');
+        assert.dom('[data-test-price]').isDisabled();
+        assert.dom('[data-test-price-hint]').includesText('Choose a rate method');
+    });
+
+    test('the pickup starts as today at noon, so a peak-hours fee is the exception to test', async function (assert) {
+        await render(hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
+
+        assert.dom('[data-test-pickup-time]').hasValue('12:00');
+        assert.dom('[data-test-pickup-date]').hasValue(/^\d{4}-\d{2}-\d{2}$/);
+    });
+
     test("a new entity's weight unit is the unit of the profile's first parcel fee", async function (assert) {
         this.definition = { ...this.definition, fees: this.definition.fees.map((fee) => (fee.kind === 'parcel' ? { ...fee, unit: 'lb' } : fee)) };
 

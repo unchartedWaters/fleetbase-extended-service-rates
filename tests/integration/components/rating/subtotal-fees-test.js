@@ -137,7 +137,7 @@ module('Integration | Component | rating/subtotal-fees', (hooks) => {
         assert.dom('[data-test-change]').exists({ count: 2 });
         assert.dom('[data-test-change="x"]').includesText('fees.heavy.minimum');
         assert.dom('[data-test-change="x"]').includesText('$1.00');
-        assert.dom('[data-test-change="x"]').includesText('Stale');
+        assert.dom('[data-test-change="x"]').includesText('Needs attention');
     });
 
     test("a fee with no value today says it isn't set", async function (assert) {

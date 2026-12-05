@@ -1,6 +1,7 @@
-<div class="mb-4 rounded border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-100" role="note" data-test-tax-notice>
-    {{t "extended-service-rates.console.profiles.tax-notice"}}
-</div>
+<details class="mb-4 rounded border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-100" data-test-tax-notice>
+    <summary class="cursor-pointer font-semibold">{{t "extended-service-rates.console.profiles.tax-notice-title"}}</summary>
+    <p class="mt-2">{{t "extended-service-rates.console.profiles.tax-notice"}}</p>
+</details>
 {{#if @profiles.length}}
     <div class="table-wrapper table-fluid">
         <table class="w-full text-sm">
@@ -20,6 +21,9 @@
                     <tr data-test-profile={{profile.key}}>
                         <td class="px-3 py-2">
                             <button type="button" class="font-semibold text-blue-600 hover:underline dark:text-blue-400" data-test-open {{on "click" (fn (optional @onOpen) profile.key)}}>{{profile.name}}</button>
+                            {{#if (eq profile.key @defaultKey)}}
+                                <span class="ml-2 rounded bg-blue-100 px-1.5 text-xs text-blue-900 dark:bg-blue-900 dark:text-blue-100" data-test-default-badge>{{t "extended-service-rates.settings.default-badge"}}</span>
+                            {{/if}}
                         </td>
                         <td class="px-3 py-2 font-mono">{{profile.key}}</td>
                         <td class="px-3 py-2">{{profile.currency}}</td>

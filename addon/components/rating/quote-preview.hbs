@@ -1,4 +1,4 @@
-<div class="grid grid-cols-1 gap-6 2xl:grid-cols-2" data-test-quote-preview>
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2" data-test-quote-preview>
     <form class="min-w-0 space-y-4" {{on "submit" this.submit}}>
         <p class="text-sm text-gray-600 dark:text-gray-300">{{t "extended-service-rates.console.preview.help"}}</p>
         <input type="search" class="form-input form-input-sm mb-1 block w-full font-normal" placeholder={{t "extended-service-rates.console.preview.customer-search"}} aria-label={{t "extended-service-rates.console.preview.customer-search"}} data-test-customer-search {{on "input" this.searchCustomers}} {{on "keydown" this.searchKey}} />
@@ -136,6 +136,9 @@
             </fieldset>
         {{/if}}
 
+        {{#if (eq this.serviceRate "")}}
+            <p class="text-xs text-gray-500 dark:text-gray-400" data-test-price-hint>{{t "extended-service-rates.console.preview.choose-rate-method"}}</p>
+        {{/if}}
         <Button @type="primary" @buttonType="submit" @icon="calculator" @text={{t "extended-service-rates.console.preview.price"}} @isLoading={{this.rating}} @disabled={{this.cannotPrice}} data-test-price />
     </form>
 

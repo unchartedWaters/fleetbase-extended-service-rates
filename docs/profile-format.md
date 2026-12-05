@@ -478,7 +478,7 @@ blank cell stops rating too. With `if_missing: "skip"` the fee is left off
 instead, in both cases. The profile is refused when the table does not exist or
 no rate method uses it, or when the column does not exist or is not money.
 A profile saved with a plain number keeps working, and overrides and dated
-changes take either form. The "Fee changes" tab lists only fees whose
+changes take either form. The "Scheduled changes" tab lists only fees whose
 amount is a number.
 
 `applies_to` limits the fee to some products. A fee charged per entity counts

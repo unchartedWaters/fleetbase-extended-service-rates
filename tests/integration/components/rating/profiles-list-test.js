@@ -24,6 +24,15 @@ module('Integration | Component | rating/profiles-list', (hooks) => {
         assert.deepEqual(this.opened, ['main']);
     });
 
+    test('the default profile is marked', async function (assert) {
+        this.profiles = fixture('profiles').profiles;
+
+        await render(hbs`<Rating::ProfilesList @profiles={{this.profiles}} @defaultKey="main" />`);
+
+        assert.dom('[data-test-profile="main"] [data-test-default-badge]').hasText('Default');
+        assert.dom('[data-test-default-badge]').exists({ count: 1 });
+    });
+
     test('with no profiles it says how to start', async function (assert) {
         this.profiles = [];
 
