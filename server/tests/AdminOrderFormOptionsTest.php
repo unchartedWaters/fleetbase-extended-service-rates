@@ -47,7 +47,7 @@ test('a customer without a row gets the default profile\'s rate methods and orde
 
 test('a choice attribute offers its choices and a number attribute its unit; order-scope attributes only', function () {
     $definition = Profiles::set(Profiles::example(), 'attributes.1', [
-        'key' => 'level', 'name' => 'Service level', 'scope' => 'order', 'type' => 'choice', 'required' => false,
+        'key'     => 'level', 'name' => 'Service level', 'scope' => 'order', 'type' => 'choice', 'required' => false,
         'choices' => [['key' => 'std', 'name' => 'Standard'], ['key' => 'rush', 'name' => 'Rush']],
     ]);
     $definition = Profiles::set($definition, 'attributes.2', [
