@@ -8,8 +8,14 @@ export default class NewProfileRoute extends Route {
     @service ratingApi;
     @service intl;
 
-    async model() {
-        const form = await this.ratingApi.form();
+    // from is the key of a profile to copy: its definition is the starting point, under a new name and code.
+    queryParams = { from: { refreshModel: true } };
+
+    async model({ from } = {}) {
+        const [form, source] = await Promise.all([this.ratingApi.form(), from ? this.ratingApi.get(`admin/profiles/${this.ratingApi.segment(from)}`) : null]);
+        if (source) {
+            return { form, definition: source.version.definition, startName: this.intl.t('extended-service-rates.console.profile.copy-name', { name: source.name }) };
+        }
         // km is the default for a new profile only; a saved profile keeps the unit it was made with.
         const definition = { ...newItem(form, 'profile'), distance_unit: 'km' };
         for (const section of form.sections) {

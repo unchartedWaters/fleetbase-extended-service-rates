@@ -222,6 +222,17 @@ extended-service-rates:
       preview-help: "Price a sample order without saving it."
     header:
       description: "Price orders from profiles: rate lists, overrides, fees and dated changes."
+    customer-add:
+      title: "Give a customer its own rates"
+      help: "A customer uses the default profile unless you add it here. Once added, it can have its own values and rate lists."
+      search: "Customer name"
+      find: "Find"
+      none: "No customer has that name."
+      add: "Add to this profile"
+      move: "Move to this profile"
+      here: "Already on this profile"
+      on-default: "Uses the company default profile"
+      on-profile: "On the profile {profile}"
     checklist:
       title: "Get started"
       profile: "Create a profile with your rates and fees"
@@ -249,6 +260,8 @@ extended-service-rates:
       view-version: "View"
       edit: "Edit"
       preview: "Preview a quote"
+      duplicate: "Duplicate"
+      copy-name: "Copy of {name}"
       viewing: "Version {number} of {current}"
       viewing-old: "You are viewing version {number}. The current version is {current}."
       view-current: "View the current version"

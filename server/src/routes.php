@@ -21,6 +21,7 @@ Route::prefix('extended-service-rates/int/v1')
         $router->get('admin/profiles/{key}', 'ProfileController@show');
         $router->put('admin/profiles/{key}', 'ProfileController@update');
         $router->put('admin/customers/{customer}', 'CustomerController@save');
+        $router->get('admin/contacts', 'CustomerController@contacts');
         $router->get('admin/rate-lists', 'CustomerController@index');
         $router->get('admin/rate-lists/{uuid}', 'CustomerController@show');
         $router->put('admin/rate-lists/{uuid}/rows', 'CustomerController@saveRows');

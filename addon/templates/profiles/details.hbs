@@ -1,5 +1,6 @@
 <Layout::Section::Header @title={{@model.profile.name}} @subtitle={{concat @model.profile.key " · " @model.profile.currency " · " @model.profile.distance_unit}} @subtitleClass="ml-3 font-mono text-xs text-gray-500 dark:text-gray-400">
     <Button @icon="calculator" @text={{t "extended-service-rates.console.profile.preview"}} @onClick={{this.preview}} />
+    <Button @icon="copy" @text={{t "extended-service-rates.console.profile.duplicate"}} @onClick={{this.duplicate}} data-test-duplicate />
     <Button @type="primary" @icon="pencil" @text={{t "extended-service-rates.console.profile.edit"}} @onClick={{this.edit}} data-test-edit />
 </Layout::Section::Header>
 <Layout::Section::Body class="overflow-y-auto h-full">

@@ -103,6 +103,63 @@ final class Customers
     }
 
     /**
+     * Up to 20 of the company's Fleet-Ops customers (contacts of type customer, not deleted) whose name
+     * contains $query, in name order, each with where it is now: "here" (on this profile), "default"
+     * (on the company default, which is not this profile) or "other" (on the named profile). A
+     * customer with no record yet is on the company default.
+     *
+     * @return list<array{uuid: string, name: string, where: string, profile: string|null}>
+     */
+    public function find(string $profileKey, string $query): array
+    {
+        $profile = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey))
+            ?? throw AdminRefused::notFound();
+        $onDefault = Settings::of($this->company)?->default_profile_uuid === $profile->uuid;
+        $found     = (new Profile())->getConnection()->table('contacts')
+            ->where('company_uuid', $this->company)
+            ->where('type', 'customer')
+            ->whereNull('deleted_at')
+            ->orderBy('name')
+            ->orderBy('uuid')
+            ->limit(20);
+        $contains = trim($query);
+        if ($contains !== '') {
+            // Escaped, so a typed % or _ is a letter and not a wildcard.
+            $found->whereRaw("name like ? escape '!'", ['%' . preg_replace('/[!%_]/', '!$0', $contains) . '%']);
+        }
+        $rows  = $found->get(['uuid', 'name']);
+        $uuids = [];
+        foreach ($rows as $row) {
+            $uuids[] = (string) $row->uuid;
+        }
+        $keys = [];
+        foreach (Profile::listOf(Profile::ofCompany($this->company)) as $each) {
+            $keys[$each->uuid] = $each->key;
+        }
+        $profiles = [];
+        foreach (Customer::listOf(Customer::ofCompany($this->company)->whereIn('customer_uuid', $uuids)) as $customer) {
+            $profiles[$customer->customer_uuid] = $customer->profile_uuid;
+        }
+
+        return array_map(static function (object $row) use ($profile, $onDefault, $profiles, $keys): array {
+            $uuid = (string) $row->uuid;
+            $on   = $profiles[$uuid] ?? null;
+            $at   = match (true) {
+                $on === $profile->uuid || ($on === null && $onDefault)  => 'here',
+                $on === null                                            => 'default',
+                default                                                 => 'other',
+            };
+
+            return [
+                'uuid'    => $uuid,
+                'name'    => is_string($row->name ?? null) ? $row->name : '',
+                'where'   => $at,
+                'profile' => $at === 'here' ? $profile->key : ($on === null ? null : ($keys[$on] ?? null)),
+            ];
+        }, $rows->all());
+    }
+
+    /**
      * The customers' uuids in name order, each with a sort key, and the names of their contacts.
      * The name lives in Fleet-Ops' table, so all of the profile's customers (uuids only) are read,
      * named, filtered and sorted before one page is loaded.

@@ -184,6 +184,11 @@ optional query parameters:
 | `stale` | `1` keeps only customers with problems; any other value keeps all |
 | `sort` | `name` (the default) or `-name` for the reverse |
 
+`GET /extended-service-rates/int/v1/admin/contacts?profile={key}&q={text}` finds up to 20
+Fleet-Ops customers whose name contains the text, for putting one on that profile. Each has its
+`uuid` (the contact's, as `PUT admin/customers/{customer}` takes), `name`, `where` (`here`, `default` or
+`other`) and `profile` (the key of the profile it is on).
+
 All console routes are under `/extended-service-rates/int/v1`, behind the console
 session. Installation administrators and users with `extended-service-rates *` pass
 every row below; drivers, customers and contacts are refused everywhere. Either
@@ -196,7 +201,7 @@ means `manage rating-profile` or `manage rate-list`.
 | `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
 | `GET admin/orders/{order}/manual-charges`, `GET admin/orders/{order}/rating` | either, or `manage manual-charge` |
 | `POST admin/profiles`, `PUT admin/profiles/{key}`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}`, `GET` and `PUT admin/settings`, `POST admin/orders/{order}/rating` (retry) | `manage rating-profile` |
-| `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
+| `GET admin/contacts`, `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
 | `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
 
 `GET admin/orders/{order}/manual-charges` lists the order's manual charges,

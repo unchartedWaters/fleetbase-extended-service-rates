@@ -88,6 +88,15 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
         assert.dom('[data-test-advanced="fees.1"]').hasAttribute('open');
     });
 
+    test('a copy starts with its own name and the code made from it', async function (assert) {
+        this.definition = JSON.parse(JSON.stringify(this.definition));
+        await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.definition}} @isNew={{true}} @startName="Copy of Main" />`);
+
+        assert.dom('[data-test-new-name]').hasValue('Copy of Main');
+        assert.dom('[data-test-new-key]').hasValue('copy-of-main');
+        assert.dom('[data-test-save]').isNotDisabled();
+    });
+
     test('a saved item keeps its code; a new one suggests it from the name until it is typed', async function (assert) {
         await render(editor);
         await click('[data-test-section="fees"]');

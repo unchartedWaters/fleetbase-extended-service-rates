@@ -48,6 +48,7 @@ test('the console endpoints are the admin page\'s, behind the console session', 
     expect(array_keys($routes))->toBe([
         'DELETE /extended-service-rates/int/v1/admin/dated-changes/{uuid}',
         'DELETE /extended-service-rates/int/v1/admin/manual-charges/{uuid}',
+        'GET /extended-service-rates/int/v1/admin/contacts',
         'GET /extended-service-rates/int/v1/admin/dated-changes',
         'GET /extended-service-rates/int/v1/admin/form',
         'GET /extended-service-rates/int/v1/admin/holiday-calendars',
