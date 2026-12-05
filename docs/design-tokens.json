@@ -1,0 +1,394 @@
+{
+  "name": "Extended Service Rates",
+  "version": 1,
+  "meta": {
+    "source": "github",
+    "repo": "unchartedWaters/fleetbase-extended-service-rates",
+    "ref": "main@360ac3b",
+    "paths": {
+      "tokens": [
+        "addon/**/*.hbs",
+        "addon/**/*.js",
+        "@fleetbase/ember-ui@0.4.7: tailwind.config.js, addon/styles/components/button.css",
+        "tailwindcss@3.4.19: src/public/colors.js"
+      ]
+    },
+    "synced": "2026-12-05"
+  },
+  "color": {
+    "themes": [
+      {
+        "id": "light",
+        "name": "Light"
+      },
+      {
+        "id": "dark",
+        "name": "Dark"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "surface",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#1f2937"
+        },
+        "usage": "Cards and panels: bg-white / dark:bg-gray-800 (quote-lines, subtotal-fee)."
+      },
+      {
+        "name": "surface-sticky",
+        "value": {
+          "light": "#ffffff",
+          "dark": "#111827"
+        },
+        "usage": "Sticky save bar of the profile editor: bg-white / dark:bg-gray-900. Darker than surface in dark only (see DESIGN.md, Where the UI differs)."
+      },
+      {
+        "name": "surface-hover",
+        "value": {
+          "light": "#f3f4f6",
+          "dark": "#374151"
+        },
+        "usage": "Row hover: hover:bg-gray-100 / dark:hover:bg-gray-700."
+      },
+      {
+        "name": "border",
+        "value": {
+          "light": "#e5e7eb",
+          "dark": "#374151"
+        },
+        "usage": "Card, table and section borders: border-gray-200 / dark:border-gray-700."
+      },
+      {
+        "name": "border-dashed",
+        "value": {
+          "light": "#d1d5db",
+          "dark": "#4b5563"
+        },
+        "usage": "Dashed empty-state box in the fee list: border-gray-300 / dark:border-gray-600."
+      },
+      {
+        "name": "ink",
+        "value": {
+          "light": "#111827",
+          "dark": "#ffffff"
+        },
+        "usage": "Strong text and headings: text-gray-900 / dark:text-white."
+      },
+      {
+        "name": "ink-body",
+        "value": {
+          "light": "#374151",
+          "dark": "#e5e7eb"
+        },
+        "usage": "Labels and body text: text-gray-700 / dark:text-gray-200."
+      },
+      {
+        "name": "ink-secondary",
+        "value": {
+          "light": "#4b5563",
+          "dark": "#d1d5db"
+        },
+        "usage": "Secondary text: text-gray-600 / dark:text-gray-300."
+      },
+      {
+        "name": "ink-muted",
+        "value": {
+          "light": "#6b7280",
+          "dark": "#9ca3af"
+        },
+        "usage": "Help text, captions, empty states: text-gray-500 / dark:text-gray-400. 3 uses have no dark: class (rate-list-grid.hbs lines 13, 23; holiday-fill.hbs:58)."
+      },
+      {
+        "name": "link",
+        "value": {
+          "light": "#2563eb",
+          "dark": "#60a5fa"
+        },
+        "usage": "Text buttons and links that open a record: text-blue-600 hover:underline / dark:text-blue-400."
+      },
+      {
+        "name": "tab-active",
+        "value": "#3b82f6",
+        "usage": "Underline of the active profile tab: border-b-2 border-blue-500, both themes."
+      },
+      {
+        "name": "danger",
+        "value": {
+          "light": "#dc2626",
+          "dark": "#f87171"
+        },
+        "usage": "Field and form errors: text-red-600 / dark:text-red-400."
+      },
+      {
+        "name": "danger-strong",
+        "value": {
+          "light": "#b91c1c",
+          "dark": "#fca5a5"
+        },
+        "usage": "Problem lists and refusal text: text-red-700 / dark:text-red-300."
+      },
+      {
+        "name": "danger-border",
+        "value": "#ef4444",
+        "usage": "Invalid rate-grid cell: border-red-500 on form-input (may not show; see DESIGN.md)."
+      },
+      {
+        "name": "caution-ink",
+        "value": {
+          "light": "#a16207",
+          "dark": "#fde047"
+        },
+        "usage": "Inline caution text in inputs and the rate grid: text-yellow-700 / dark:text-yellow-300."
+      },
+      {
+        "name": "success-ink",
+        "value": {
+          "light": "#15803d",
+          "dark": "#86efac"
+        },
+        "usage": "Inline success text in the rate grid: text-green-700 / dark:text-green-300."
+      },
+      {
+        "name": "alert-warning-bg",
+        "value": {
+          "light": "#fefce8",
+          "dark": "#422006"
+        },
+        "usage": "Warning box fill: bg-yellow-50 / dark:bg-yellow-950."
+      },
+      {
+        "name": "alert-warning-border",
+        "value": {
+          "light": "#fde047",
+          "dark": "#a16207"
+        },
+        "usage": "Warning box border: border-yellow-300 / dark:border-yellow-700."
+      },
+      {
+        "name": "alert-warning-ink",
+        "value": {
+          "light": "#713f12",
+          "dark": "#fef9c3"
+        },
+        "usage": "Warning box text: text-yellow-900 / dark:text-yellow-100. Several boxes set no text colour."
+      },
+      {
+        "name": "alert-danger-bg",
+        "value": {
+          "light": "#fef2f2",
+          "dark": "#450a0a"
+        },
+        "usage": "Error box fill: bg-red-50 / dark:bg-red-950."
+      },
+      {
+        "name": "alert-danger-border",
+        "value": {
+          "light": "#fca5a5",
+          "dark": "#b91c1c"
+        },
+        "usage": "Error box border: border-red-300 / dark:border-red-700."
+      },
+      {
+        "name": "alert-danger-ink",
+        "value": {
+          "light": "#991b1b",
+          "dark": "#fecaca"
+        },
+        "usage": "Error box text and heading: text-red-800 / dark:text-red-200."
+      },
+      {
+        "name": "badge-info-bg",
+        "value": {
+          "light": "#dbeafe",
+          "dark": "#1e3a8a"
+        },
+        "usage": "Default badge and the selected editor section: bg-blue-100 / dark:bg-blue-900."
+      },
+      {
+        "name": "badge-info-ink",
+        "value": {
+          "light": "#1e3a8a",
+          "dark": "#dbeafe"
+        },
+        "usage": "Text on badge-info-bg: text-blue-900 / dark:text-blue-100."
+      },
+      {
+        "name": "badge-danger-bg",
+        "value": {
+          "light": "#fee2e2",
+          "dark": "#7f1d1d"
+        },
+        "usage": "Problem-count badge: bg-red-100 / dark:bg-red-900."
+      },
+      {
+        "name": "badge-danger-ink",
+        "value": {
+          "light": "#b91c1c",
+          "dark": "#fecaca"
+        },
+        "usage": "Text on badge-danger-bg: text-red-700 / dark:text-red-200."
+      },
+      {
+        "name": "badge-warning-bg",
+        "value": {
+          "light": "#fef9c3",
+          "dark": "#713f12"
+        },
+        "usage": "Stale badge: bg-yellow-100 / dark:bg-yellow-900."
+      },
+      {
+        "name": "badge-warning-ink",
+        "value": {
+          "light": "#713f12",
+          "dark": "#fef9c3"
+        },
+        "usage": "Text on badge-warning-bg: text-yellow-900 / dark:text-yellow-100."
+      },
+      {
+        "name": "badge-success-bg",
+        "value": {
+          "light": "#dcfce7",
+          "dark": "#14532d"
+        },
+        "usage": "Current-version badge: bg-green-100 / dark:bg-green-900."
+      },
+      {
+        "name": "badge-success-ink",
+        "value": {
+          "light": "#166534",
+          "dark": "#dcfce7"
+        },
+        "usage": "Text on badge-success-bg: text-green-800 / dark:text-green-100."
+      },
+      {
+        "name": "primary",
+        "value": "#3485e2",
+        "usage": "Console Button @type=\"primary\" fill (sky-500, overridden in @fleetbase/ember-ui). White on it is 3.75:1."
+      },
+      {
+        "name": "button-danger",
+        "value": "#dc2626",
+        "usage": "Console Button @type=\"danger\" fill (red-600, border red-700); white label 4.83:1."
+      },
+      {
+        "name": "button-warning",
+        "value": "#eab308",
+        "usage": "Console Button @type=\"warning\" fill (yellow-500, border yellow-600); white label 1.92:1, fails."
+      },
+      {
+        "name": "on-button",
+        "value": "#ffffff",
+        "usage": "Label on primary, danger and warning buttons."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "sans": "\"Inter UI\", Arial, Helvetica, sans-serif",
+      "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+    },
+    "groups": [
+      {
+        "name": "Console",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "text-base",
+            "fontSize": "16px",
+            "lineHeight": "24px",
+            "fontWeight": 400,
+            "usage": "Section headings with font-semibold (8 uses)."
+          },
+          {
+            "name": "text-sm",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 400,
+            "usage": "Most text (94 uses)."
+          },
+          {
+            "name": "label",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 600,
+            "usage": "Labels, table heads, links that open a record (font-semibold, 51 uses)."
+          },
+          {
+            "name": "text-xs",
+            "fontSize": "12px",
+            "lineHeight": "16px",
+            "fontWeight": 400,
+            "usage": "Help text, badges, grid cells (71 uses)."
+          },
+          {
+            "name": "code",
+            "family": "mono",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 400,
+            "usage": "Keys, JSON and identifiers (font-mono, 14 uses). The size follows its context: 12 uses set none (inside text-sm text or form-input-sm), 2 use text-xs."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-1",
+        "value": "0.25rem",
+        "usage": "mt-1, mb-1."
+      },
+      {
+        "name": "space-2",
+        "value": "0.5rem",
+        "usage": "py-2, gap-2, mb-2, mt-2, space-y-2."
+      },
+      {
+        "name": "space-3",
+        "value": "0.75rem",
+        "usage": "px-3, p-3, mb-3, space-y-3."
+      },
+      {
+        "name": "space-4",
+        "value": "1rem",
+        "usage": "p-4 cards and alert boxes, mb-4, space-y-4."
+      },
+      {
+        "name": "space-6",
+        "value": "1.5rem",
+        "usage": "space-y-6 between sections."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius",
+        "value": "0.25rem",
+        "usage": "rounded: badges, small boxes (19 uses)."
+      },
+      {
+        "name": "radius-md",
+        "value": "0.375rem",
+        "usage": "Console buttons and inputs."
+      },
+      {
+        "name": "radius-lg",
+        "value": "0.5rem",
+        "usage": "rounded-lg: cards and alert boxes (17 uses)."
+      }
+    ]
+  },
+  "shadow": {
+    "tokens": [
+      {
+        "name": "shadow-sm",
+        "value": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        "usage": "Cards (shadow-sm, 4 uses)."
+      }
+    ]
+  }
+}
