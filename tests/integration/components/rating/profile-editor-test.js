@@ -62,6 +62,52 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
         assert.dom('[data-test-field="fees.0.description"]').includesText('Description');
     });
 
+    test('saved items are collapsed, and an added one is open to fill in', async function (assert) {
+        await render(editor);
+        await click('[data-test-section="fees"]');
+
+        assert.dom('[data-test-item="fees.0"]').doesNotHaveAttribute('open');
+        assert.dom('[data-test-item="fees.0"] summary').includesText('Additional fee');
+
+        await select('[data-test-add-fee-type]', 'fees-distance');
+        await click('[data-test-add-fee]');
+
+        assert.dom('[data-test-item="fees.3"]').hasAttribute('open');
+        assert.dom('[data-test-item="fees.3"] summary').includesText('Mileage');
+        assert.dom('[data-test-item="fees.0"]').doesNotHaveAttribute('open');
+    });
+
+    test('optional extras sit under Advanced, which opens when one is set', async function (assert) {
+        this.definition.fees[1].effective_from = '2027-01-01';
+        await render(editor);
+        await click('[data-test-section="fees"]');
+
+        assert.dom('[data-test-advanced="fees.0"] [data-test-field="fees.0.minimum"]').exists();
+        assert.dom('[data-test-advanced="fees.0"] [data-test-field="fees.0.charge"]').doesNotExist();
+        assert.dom('[data-test-advanced="fees.0"]').doesNotHaveAttribute('open');
+        assert.dom('[data-test-advanced="fees.1"]').hasAttribute('open');
+    });
+
+    test('a saved item keeps its code; a new one suggests it from the name until it is typed', async function (assert) {
+        await render(editor);
+        await click('[data-test-section="fees"]');
+
+        assert.dom('[data-test-field="fees.0.key"] input').isDisabled();
+        assert.dom('[data-test-field="fees.0.key"]').includesText("can't change once saved");
+
+        await select('[data-test-add-fee-type]', 'fees-distance');
+        await click('[data-test-add-fee]');
+        const order = findAll('[data-test-item="fees.3"] [data-test-field]').map((element) => element.dataset.testField);
+        assert.true(order.indexOf('fees.3.name') < order.indexOf('fees.3.key'), 'the name comes first');
+
+        await fillIn('[data-test-field="fees.3.name"] input', 'Night pickup!');
+        assert.dom('[data-test-field="fees.3.key"] input').isNotDisabled().hasValue('night_pickup');
+
+        await fillIn('[data-test-field="fees.3.key"] input', 'late');
+        await fillIn('[data-test-field="fees.3.name"] input', 'Night pickup');
+        assert.dom('[data-test-field="fees.3.key"] input').hasValue('late', 'a typed code is kept');
+    });
+
     test('adding a percentage fee adds a subtotal fee with a maximum and a minimum to fill in', async function (assert) {
         await render(editor);
         await click('[data-test-section="fees"]');

@@ -222,6 +222,11 @@ extended-service-rates:
       preview-help: "Price a sample order without saving it."
     header:
       description: "Price orders from profiles: rate lists, overrides, fees and dated changes."
+    checklist:
+      title: "Get started"
+      profile: "Create a profile with your rates and fees"
+      default: "Choose it as the default profile below"
+      pricing: "Turn on automatic pricing so orders are priced when they are created"
     profiles:
       title: "Extended Service Rates: profiles"
       new: "New profile"
@@ -286,6 +291,7 @@ extended-service-rates:
       list-name: "List name"
       fix-inputs: "Fix the values marked in red first."
       problem-count: "{count, plural, one {# problem} other {# problems}}"
+      advanced: "Advanced: description, code, limits, dates and conditions"
       refused: "{count, plural, one {The profile wasn't saved: 1 problem.} other {The profile wasn't saved: # problems.}} Select one to go to its field."
       stale-title: "{count, plural, one {1 stored entry doesn't fit this version.} other {# stored entries don't fit this version.}}"
       stale-help: "These entries keep rating as they are only if the version is saved anyway; each is then marked as needing attention until its overrides are updated to fit. Fix them first, or save anyway."
@@ -517,6 +523,7 @@ extended-service-rates:
     input:
       optional: "optional"
       fixed: "set when the profile is made"
+      locked: "can't change once saved: customer overrides and scheduled changes refer to it"
       none: "None"
       not-set: "Not set"
       not-in-profile: "(not in this profile)"
