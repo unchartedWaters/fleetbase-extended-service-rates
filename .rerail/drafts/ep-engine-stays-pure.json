@@ -1,0 +1,59 @@
+{
+  "kind": "code",
+  "rule": {
+    "format": "rerail.policy/v1",
+    "id": "local:ep-engine-stays-pure",
+    "revision": 1,
+    "mode": "steer",
+    "title": "The rating engine has no side effects",
+    "description": "The engine reads no database, HTTP, clock, config, container or file. The caller passes the timezone and distance.",
+    "scope": {
+      "include": [
+        "server/src/Rating/**/*.php"
+      ],
+      "exclude": []
+    },
+    "clauses": [
+      {
+        "id": "ep-engine-stays-pure",
+        "forbid": {
+          "regex": {
+            "source": "file.content",
+            "pattern": "(?:\\b(?:DB|Http|Cache|Log|Config|Carbon|Storage|Auth)::|(?:[=(,.]|\\breturn)\\s*\\\\?(?:now|time|microtime|hrtime|config|app|resolve|file_get_contents|file_put_contents|fopen)\\s*\\(|new\\s+\\\\?DateTime(?:Immutable)?\\s*\\(\\s*(?:\\)|'now'))"
+          }
+        },
+        "violation": {
+          "code": "ENGINE_SIDE_EFFECT",
+          "anchor": "witness.span",
+          "message": "Remove this side effect from the engine. Pass the value in through the request instead."
+        }
+      }
+    ]
+  },
+  "cases": {
+    "caught": [
+      {
+        "path": "server/src/Rating/Fees.php",
+        "content": "<?php\n\n$today = new DateTimeImmutable();\n"
+      },
+      {
+        "path": "server/src/Rating/Fees.php",
+        "content": "<?php\n\n$rate = config('rates.default');\n"
+      },
+      {
+        "path": "server/src/Rating/Fees.php",
+        "content": "<?php\n\n$p = DB::table('profiles')->first();\n"
+      }
+    ],
+    "passed": [
+      {
+        "path": "server/src/Rating/Fees.php",
+        "content": "<?php\n\n$at = new DateTimeImmutable('2027-03-03T15:00:00Z');\n$d = $this->order->date();\n"
+      },
+      {
+        "path": "server/src/Rating/OrderContext.php",
+        "content": "<?php\n\npublic function date(): string\n{\n    return $this->date;\n}\n"
+      }
+    ]
+  }
+}

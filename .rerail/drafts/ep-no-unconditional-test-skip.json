@@ -1,0 +1,52 @@
+{
+  "kind": "code",
+  "rule": {
+    "format": "rerail.policy/v1",
+    "id": "local:ep-no-unconditional-test-skip",
+    "revision": 1,
+    "mode": "steer",
+    "title": "Do not skip tests to get green",
+    "description": "A test is fixed or removed with its code, never skipped. Conditional skips that carry a condition and a reason are fine.",
+    "scope": {
+      "include": [
+        "server/tests/**/*.php",
+        "tests/**/*.js"
+      ],
+      "exclude": []
+    },
+    "clauses": [
+      {
+        "id": "ep-no-unconditional-test-skip",
+        "forbid": {
+          "regex": {
+            "source": "file.content",
+            "pattern": "(?:->skip\\(\\s*(?:\\)|'[^']*'\\s*\\)|\"[^\"]*\"\\s*\\))|\\bmarkTestSkipped\\(|\\bmarkTestIncomplete\\(|->todo\\(|\\b(?:it|test|describe)\\.skip\\(|\\bx(?:it|describe|test)\\(|\\bQUnit\\.skip\\()"
+          }
+        },
+        "violation": {
+          "code": "NO_TEST_SKIP",
+          "anchor": "witness.span",
+          "message": "Fix the test or the code. Skipping a test hides a failure. Only a skip with a condition and a reason is allowed."
+        }
+      }
+    ]
+  },
+  "cases": {
+    "caught": [
+      {
+        "path": "server/tests/FooTest.php",
+        "content": "it('prices', function () {\n    expect(true)->toBeTrue();\n})->skip();\n"
+      },
+      {
+        "path": "tests/unit/foo-test.js",
+        "content": "test.skip('prices', function (assert) {\n  assert.ok(true);\n});\n"
+      }
+    ],
+    "passed": [
+      {
+        "path": "server/tests/FooTest.php",
+        "content": "it('prices', function () {\n    expect(true)->toBeTrue();\n})->skip(PHP_OS_FAMILY === 'Windows', 'POSIX paths only.');\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format": "rerail.policy/v1",
+  "id": "local:ep-no-float-money",
+  "revision": 1,
+  "mode": "steer",
+  "title": "No native rounding or floats in the pricing engine",
+  "description": "Money is integer cents and amounts are exact decimals. Use Exact and BigRational, never round(), floor(), ceil(), floatval() or a float cast.",
+  "scope": {
+    "include": [
+      "server/src/Rating/**/*.php",
+      "server/src/Profile/**/*.php"
+    ],
+    "exclude": []
+  },
+  "clauses": [
+    {
+      "id": "ep-no-float-money",
+      "forbid": {
+        "regex": {
+          "source": "file.content",
+          "pattern": "(?:(?:^|[^>:\\w$])(?:round|floor|ceil|floatval)\\s*\\(|\\((?:float|double)\\))"
+        }
+      },
+      "violation": {
+        "code": "NO_FLOAT_MONEY",
+        "anchor": "witness.span",
+        "message": "Use Exact::round or BigRational for money and quantities. Native round(), floor(), ceil() and float casts lose precision."
+      }
+    }
+  ]
+}
