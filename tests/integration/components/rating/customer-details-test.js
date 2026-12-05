@@ -18,6 +18,23 @@ module('Integration | Component | rating/customer-details', (hooks) => {
         assert.dom('[data-test-override="fees.heavy.minimum"] [data-test-default]').hasText('Not set');
     });
 
+    test('an override is named in words, with the code path kept as a tooltip', async function (assert) {
+        this.customer = fixture('customer');
+
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
+
+        assert.dom('[data-test-override="subtotal_fees.percent.percentage"] [data-test-override-name]').hasText('subtotal fees › percent › percentage');
+        assert.dom('[data-test-override="subtotal_fees.percent.percentage"] [data-test-override-name]').hasAttribute('title', 'subtotal_fees.percent.percentage');
+    });
+
+    test('the page does not talk about loaders', async function (assert) {
+        this.customer = fixture('customer');
+
+        await render(hbs`<Rating::CustomerDetails @customer={{this.customer}} />`);
+
+        assert.dom(this.element).doesNotIncludeText('loader');
+    });
+
     test('a customer on the default profile says so and has no profile', async function (assert) {
         this.customer = { ...fixture('customer'), uses_default: true, profile: null, overrides: [], rate_lists: [] };
 

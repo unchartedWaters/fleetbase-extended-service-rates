@@ -27,6 +27,12 @@ function blankEntity(weightUnit) {
     return { id: rowId(), type: '', weight: '', weight_unit: weightUnit, length: '', width: '', height: '', dimensions_unit: 'cm', attributes: {} };
 }
 
+function today() {
+    const now = new Date();
+
+    return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+}
+
 function orNull(text) {
     return text === '' || text === undefined ? null : text;
 }
@@ -42,8 +48,9 @@ export default class RatingQuotePreviewComponent extends Component {
     @tracked customerDetails = null;
     @tracked row = '';
     @tracked serviceRate = '';
-    @tracked date = '';
-    @tracked time = '';
+    // Today at noon, so the pickup is never blank. Change it to test peak-hour or holiday fees.
+    @tracked date = today();
+    @tracked time = '12:00';
     @tracked timezone;
     @tracked distance = '';
     @tracked attributes = {};
@@ -57,6 +64,10 @@ export default class RatingQuotePreviewComponent extends Component {
     constructor() {
         super(...arguments);
         this.timezone = this.args.definition?.scheduling_timezone ?? 'UTC';
+        // With a single rate method there is nothing to choose.
+        if (this.serviceRates.length === 1) {
+            this.serviceRate = this.serviceRates[0].value;
+        }
         if (this.args.initialCustomer) {
             this.chooseCustomer({ target: { value: this.args.initialCustomer } });
         }

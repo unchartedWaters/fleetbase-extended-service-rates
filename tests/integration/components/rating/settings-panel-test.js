@@ -44,8 +44,50 @@ module('Integration | Component | rating/settings-panel', (hooks) => {
         assert.dom('[data-test-rating-enabled]').isChecked();
         await select('[data-test-default-profile]', '');
         await click('[data-test-save-settings]');
+        assert.deepEqual(this.saved, [], 'clearing the default asks first');
+        assert.dom('[data-test-confirm-settings]').includesText('no longer priced');
+
+        await click('[data-test-confirm-save-settings]');
 
         assert.deepEqual(this.saved, [{ default_profile: null, order_rating_enabled: false }]);
+    });
+
+    test('changing the default or turning pricing off says what happens and waits for a confirm', async function (assert) {
+        this.settings = {
+            default_profile: 'main',
+            order_rating_enabled: true,
+            profiles: [
+                { key: 'main', name: 'Main' },
+                { key: 'other', name: 'Other' },
+            ],
+        };
+        await render(hbs`<Rating::SettingsPanel @settings={{this.settings}} @onSave={{this.save}} />`);
+
+        await select('[data-test-default-profile]', 'other');
+        await click('[data-test-save-settings]');
+        assert.dom('[data-test-confirm-settings]').includesText('priced from Other');
+        assert.deepEqual(this.saved, []);
+
+        await click('[data-test-cancel-save-settings]');
+        assert.dom('[data-test-confirm-settings]').doesNotExist();
+        assert.deepEqual(this.saved, [], 'cancelling saves nothing');
+
+        await select('[data-test-default-profile]', 'main');
+        await click('[data-test-rating-enabled]');
+        await click('[data-test-save-settings]');
+        assert.dom('[data-test-confirm-settings]').includesText('will not be priced');
+        await click('[data-test-confirm-save-settings]');
+
+        assert.deepEqual(this.saved, [{ default_profile: 'main', order_rating_enabled: false }]);
+    });
+
+    test('an unchanged save and the first default are not asked about', async function (assert) {
+        await render(hbs`<Rating::SettingsPanel @settings={{this.settings}} @onSave={{this.save}} />`);
+        await select('[data-test-default-profile]', 'main');
+        await click('[data-test-save-settings]');
+
+        assert.dom('[data-test-confirm-settings]').doesNotExist();
+        assert.strictEqual(this.saved.length, 1);
     });
 
     test('a refused save is shown', async function (assert) {

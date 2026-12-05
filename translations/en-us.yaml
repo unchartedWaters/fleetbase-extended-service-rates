@@ -200,6 +200,12 @@ extended-service-rates:
     choose-first: "Choose a default profile to turn on automatic rating."
     save: "Save settings"
     saved: "Settings saved."
+    default-badge: "Default"
+    confirm:
+      cleared: "Without a default profile, orders are no longer priced automatically."
+      switched: "Every order without a profile of its own will be priced from {name} instead."
+      off: "New orders will not be priced until automatic pricing is turned back on."
+      save: "Save anyway"
   customers:
     default-profile: "Default profile"
     default-help: "This customer uses the default profile, so there are no customer values here. Give it its own profile to make it an exception."
@@ -217,9 +223,10 @@ extended-service-rates:
     header:
       description: "Price orders from profiles: rate lists, overrides, fees and dated changes."
     profiles:
-      title: "Profiles"
+      title: "Extended Service Rates: profiles"
       new: "New profile"
       empty: "No profiles yet. Create one to start rating orders."
+      tax-notice-title: "Prices are before tax. How tax reaches invoices"
       tax-notice: "Prices here are before tax, unless the profile has tax lines of its own, so a Ledger invoice for a priced order starts without any other tax. When invoices sync both ways, QuickBooks is Primary and works out the tax (the QuickBooks plugin's defaults), the next QuickBooks sync copies the tax QuickBooks charges, the new total and the QuickBooks invoice number onto the Ledger invoice. Check that a Ledger invoice shows tax before sending a customer its public link, and don't set up a payment gateway in Ledger."
     profile:
       key: "Code"
@@ -243,7 +250,7 @@ extended-service-rates:
       tabs:
         overview: "Overview"
         versions: "Versions"
-        subtotal-fees: "Fee changes"
+        subtotal-fees: "Scheduled changes"
         customers: "Customers"
     fill:
       open: "Fill from a country's holidays"
@@ -281,7 +288,7 @@ extended-service-rates:
       problem-count: "{count, plural, one {# problem} other {# problems}}"
       refused: "{count, plural, one {The profile wasn't saved: 1 problem.} other {The profile wasn't saved: # problems.}} Select one to go to its field."
       stale-title: "{count, plural, one {1 stored entry doesn't fit this version.} other {# stored entries don't fit this version.}}"
-      stale-help: "These entries keep rating as they are only if the version is saved anyway; each is then marked stale until a loader fixes it. Fix them first, or save anyway."
+      stale-help: "These entries keep rating as they are only if the version is saved anyway; each is then marked as needing attention until its overrides are updated to fit. Fix them first, or save anyway."
       save-anyway: "Save anyway"
       outdated: "Version {number} was saved by {name} at {at}, after the version you opened."
       open-newer: "Open the newer version"
@@ -551,8 +558,8 @@ extended-service-rates:
       checked-version: "Checked against version {number}"
       current-version: "the profile is at version {number}"
       stale: "Needs attention"
-      stale-help: "These overrides don't fit the profile's current version. Orders for this customer stop rating until a loader fixes them."
-      read-only: "Overrides change only through a loader, so they are shown here read-only."
+      stale-help: "These overrides don't fit the profile's current version. Orders for this customer won't be priced until the overrides are updated to fit the profile (see Loading customers in the setup guide)."
+      read-only: "Overrides are set through the API for now (see Loading customers in the setup guide), so they are shown here read-only."
       path: "Value"
       value: "Customer's value"
       profile-value: "Profile's value"
@@ -594,7 +601,7 @@ extended-service-rates:
     change-state:
       upcoming: "Upcoming"
       in-effect: "In effect"
-      stale: "Stale"
+      stale: "Needs attention"
       cancelled: "Cancelled"
     stale-kind:
       customer: "customer overrides"
@@ -602,6 +609,7 @@ extended-service-rates:
       dated_change: "dated change"
     preview:
       title: "Quote preview"
+      choose-rate-method: "Choose a rate method to price the order."
       help: "Price a sample order with the real rating engine. Nothing is saved."
       profile: "Profile"
       customer: "Customer"

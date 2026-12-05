@@ -3,5 +3,5 @@
 </Layout::Section::Header>
 <Layout::Section::Body @padded={{true}} class="overflow-y-auto h-full">
     <Rating::SettingsPanel @settings={{@model.settings}} @onSave={{this.saveSettings}} />
-    <Rating::ProfilesList @profiles={{@model.profiles}} @onOpen={{this.open}} />
+    <Rating::ProfilesList @profiles={{@model.profiles}} @defaultKey={{@model.settings.default_profile}} @onOpen={{this.open}} />
 </Layout::Section::Body>
