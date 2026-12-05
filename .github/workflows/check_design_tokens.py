@@ -11,9 +11,9 @@ SOURCES = ("addon",)
 SUFFIXES = (".hbs", ".js")
 TOKENS = Path("docs/design-tokens.json")
 HUES = "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose"
-# A colour utility with its variant prefixes (dark:, hover:) kept, so dark:bg-gray-900 does not approve bg-gray-900.
+# A colour utility with its variant prefixes (dark:, hover:) and opacity (/30) kept, so dark:bg-gray-900 does not approve bg-gray-900.
 CLASS = re.compile(
-    r"(?<![\w-])((?:[a-z-]+:)*(?:text|bg|border|divide|ring|outline|placeholder|fill|stroke|from|via|to)-(?:(?:" + HUES + r")-\d{2,3}|white|black))(?![\w-])"
+    r"(?<![\w-])((?:[a-z-]+:)*(?:text|bg|border|divide|ring|outline|placeholder|fill|stroke|from|via|to)-(?:(?:" + HUES + r")-\d{2,3}|white|black)(?:/\d{1,3})?)(?![\w/-])"
 )
 
 

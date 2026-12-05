@@ -4,7 +4,7 @@
   "meta": {
     "source": "github",
     "repo": "unchartedWaters/fleetbase-extended-service-rates",
-    "ref": "main@360ac3b",
+    "ref": "main@03e684e",
     "paths": {
       "tokens": [
         "addon/**/*.hbs",
@@ -148,6 +148,22 @@
           "dark": "#86efac"
         },
         "usage": "Inline success text in the rate grid: text-green-700 / dark:text-green-300."
+      },
+      {
+        "name": "info-box-bg",
+        "value": {
+          "light": "#eff6ff",
+          "dark": "#1f2e50"
+        },
+        "usage": "Setup checklist fill: bg-blue-50 / dark:bg-blue-900/30 (dark value is blue-900 at 30% over a gray-800 page)."
+      },
+      {
+        "name": "info-box-border",
+        "value": {
+          "light": "#bfdbfe",
+          "dark": "#1e40af"
+        },
+        "usage": "Setup checklist border: border-blue-200 / dark:border-blue-800."
       },
       {
         "name": "alert-warning-bg",

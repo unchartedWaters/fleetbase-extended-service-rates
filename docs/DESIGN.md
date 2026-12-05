@@ -51,6 +51,7 @@ A warning or error that stays on the page.
 
 - Warning: `rounded-lg border border-yellow-300 bg-yellow-50 p-4 text-sm text-yellow-900 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-100`.
 - Error: `rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800 dark:border-red-700 dark:bg-red-950 dark:text-red-200`, with `role="alert"` when it appears after an action.
+- Info (the setup checklist): `rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/30` (`info-box-*`), text `ink` / `ink-body`.
 - Always set the text colour on the box itself; first line `font-semibold` as its title.
 
 ### Badge
@@ -81,11 +82,11 @@ Console inputs: `form-input` (`form-input-sm` in grids), `form-select`, `form-ch
 
 ## Where the UI differs
 
-From the templates at `360ac3b`, most important first. These are not fixed yet.
+From the templates at `03e684e`, most important first. These are not fixed yet.
 
-1. **Icon-only buttons have no accessible name.** `<Button @type="danger" @icon="trash">` with no label: `quote-preview.hbs` lines 105 and 127, `item-list.hbs:11`, and `rate-list-grid.hbs:48`, whose `@title` the console's Button ignores; and the move up/down arrows, `item-list.hbs` lines 9, 10, 28 and 29. `customers-list.hbs` lines 58 and 59 show the right pattern. Add `aria-label={{t "…"}}`.
+1. **Icon-only buttons have no accessible name.** `<Button @type="danger" @icon="trash">` with no label: `quote-preview.hbs` lines 105 and 127, `item-list.hbs:11`, and `rate-list-grid.hbs:48`, whose `@title` the console's Button ignores; and the move up/down arrows, `item-list.hbs` lines 9, 10, 31 and 32. `customers-list.hbs` lines 58 and 59 show the right pattern. Add `aria-label={{t "…"}}`.
 2. **Warning buttons are unreadable.** `@type="warning"` gives white on yellow, 1.92:1: `subtotal-fee.hbs:60`, `settings-panel.hbs:29`, `profile-editor.hbs:44`. Use `danger` for a destructive confirmation, else `primary` or `default`.
-3. **Six warning boxes, and three lines inside a seventh, set no text colour**, so their text inherits the page's: `quote-preview.hbs` lines 158 and 164, `customer-details.hbs:16`, `subtotal-fee.hbs` lines 33 and 56, `fields.hbs:21` (which also uses `dark:bg-yellow-900`, not the token's `yellow-950`), and in the stale box `profile-editor.hbs` lines 35, 54 and 58. The console sets `html, body` to `text-gray-900` (`legacy.css`) and its dark theme changes only the background, so the dark-theme text is likely near-black on dark yellow. Not checked in the running console; if the dark page text is the console's `text-gray-900`, it is 1.22:1 on `bg-yellow-950`. Add `text-yellow-900 dark:text-yellow-100`.
+3. **Six warning boxes, and three lines inside a seventh, set no text colour**, so their text inherits the page's: `quote-preview.hbs` lines 158 and 164, `customer-details.hbs:16`, `subtotal-fee.hbs` lines 33 and 56, `fields.hbs:31` (which also uses `dark:bg-yellow-900`, not the token's `yellow-950`), and in the stale box `profile-editor.hbs` lines 35, 54 and 58. The console sets `html, body` to `text-gray-900` (`legacy.css`) and its dark theme changes only the background, so the dark-theme text is likely near-black on dark yellow. Not checked in the running console; if the dark page text is the console's `text-gray-900`, it is 1.22:1 on `bg-yellow-950`. Add `text-yellow-900 dark:text-yellow-100`.
 4. **An invalid rate-grid cell may not show red.** `rate-list-grid.hbs:29` adds `border-red-500` to a `form-input`; the console's `.fleetbase-console .form-input` border rule is more specific, which is why the QuickBooks extension sets the red border inline. Not checked in the running console. The cell does set `aria-invalid`.
 5. **Three gray texts have no dark value:** `rate-list-grid.hbs` lines 13 and 23, `holiday-fill.hbs:58` (`text-gray-500`, 3.04:1 on the dark card). Add `dark:text-gray-400`.
 6. **Home-made alert boxes instead of the console's `<InfoBlock>`** (8 files). The QuickBooks extension uses InfoBlock (dark blue and yellow blocks); the two extensions' warnings look different. Moving to InfoBlock would change this extension's look, so it is a decision, not a fix.
@@ -94,6 +95,6 @@ From the templates at `360ac3b`, most important first. These are not fixed yet.
 9. **The sticky save bar is darker than the cards in dark** (`dark:bg-gray-900`, `profile-editor.hbs:110`) while it matches them in light.
 10. **`rating-tab` has no styles** (`templates/profiles/details.hbs`): the class does nothing.
 11. **Copy uses contractions** ("don't", "won't": 74 lines) where the QuickBooks extension writes "do not". Either is fine; the extensions should pick one.
-12. **Profile fields have no accessible name.** The console's `<InputLabel>` renders a `<label>` with no `for`, so `field.hbs:4` and `fields.hbs:5` name nothing: the inputs at `input.hbs` lines 4, 14, 16, 21, 23, 25, 27 and 56, `field.hbs:28` and `fields.hbs:7` are unnamed to a screen reader. Their help text shows only in a hover tooltip. Give each control an `id` and pass `for` to InputLabel (it takes `...attributes`), or an `aria-label`.
+12. **Profile fields have no accessible name.** The console's `<InputLabel>` renders a `<label>` with no `for`, so `field.hbs:4` and `fields.hbs:5` name nothing: the inputs at `input.hbs` lines 4, 14, 16, 21, 23, 25, 27 and 56, `field.hbs:31` and `fields.hbs:7` are unnamed to a screen reader. Their help text shows only in a hover tooltip. Give each control an `id` and pass `for` to InputLabel (it takes `...attributes`), or an `aria-label`.
 13. **The integer input shows its error only as text:** `input.hbs:16` has no `aria-invalid` when the error under it (line 18) shows.
 14. **Two link buttons are not semibold:** `holiday-fill.hbs:2` and `templates/profiles/details/index.hbs:4`.
