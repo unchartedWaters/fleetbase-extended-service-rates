@@ -127,36 +127,39 @@ final class Customers
             // Escaped, so a typed % or _ is a letter and not a wildcard.
             $found->whereRaw("name like ? escape '!'", ['%' . preg_replace('/[!%_]/', '!$0', $contains) . '%']);
         }
-        $rows  = $found->get(['uuid', 'name']);
-        $uuids = [];
-        foreach ($rows as $row) {
-            $uuids[] = (string) $row->uuid;
+        $contacts = [];
+        foreach ($found->get(['uuid', 'name']) as $row) {
+            if (is_string($row->uuid ?? null)) {
+                $contacts[$row->uuid] = is_string($row->name ?? null) ? $row->name : '';
+            }
         }
         $keys = [];
         foreach (Profile::listOf(Profile::ofCompany($this->company)) as $each) {
             $keys[$each->uuid] = $each->key;
         }
+        $query    = Customer::ofCompany($this->company);
+        $query->getQuery()->whereIn('customer_uuid', array_keys($contacts));
         $profiles = [];
-        foreach (Customer::listOf(Customer::ofCompany($this->company)->whereIn('customer_uuid', $uuids)) as $customer) {
+        foreach (Customer::listOf($query) as $customer) {
             $profiles[$customer->customer_uuid] = $customer->profile_uuid;
         }
-
-        return array_map(static function (object $row) use ($profile, $onDefault, $profiles, $keys): array {
-            $uuid = (string) $row->uuid;
+        $list = [];
+        foreach ($contacts as $uuid => $name) {
             $on   = $profiles[$uuid] ?? null;
             $at   = match (true) {
                 $on === $profile->uuid || ($on === null && $onDefault)  => 'here',
                 $on === null                                            => 'default',
                 default                                                 => 'other',
             };
-
-            return [
-                'uuid'    => $uuid,
-                'name'    => is_string($row->name ?? null) ? $row->name : '',
+            $list[] = [
+                'uuid'    => (string) $uuid,
+                'name'    => $name,
                 'where'   => $at,
                 'profile' => $at === 'here' ? $profile->key : ($on === null ? null : ($keys[$on] ?? null)),
             ];
-        }, $rows->all());
+        }
+
+        return $list;
     }
 
     /**
