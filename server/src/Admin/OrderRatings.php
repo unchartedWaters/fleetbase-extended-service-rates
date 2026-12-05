@@ -93,7 +93,7 @@ final class OrderRatings
     }
 
     /**
-     * @return array{uuid: string, amount: int, currency: string|null}|null
+     * @return array{uuid: string, amount: int, currency: string|null, lines: list<array{name: string, code: string|null, amount: int}>}|null
      */
     private function quote(?string $uuid): ?array
     {
@@ -109,10 +109,25 @@ final class OrderRatings
             return null;
         }
 
+        $lines = [];
+        $items = $this->context->connection()->table('service_quote_items')
+            ->where('service_quote_uuid', $uuid)
+            ->whereNull('deleted_at')
+            ->orderBy('id')
+            ->get(['details', 'code', 'amount']);
+        foreach ($items as $item) {
+            $lines[] = [
+                'name'   => is_string($item->details) ? $item->details : '',
+                'code'   => is_string($item->code) ? $item->code : null,
+                'amount' => is_numeric($item->amount) ? (int) $item->amount : 0,
+            ];
+        }
+
         return [
             'uuid'     => $uuid,
             'amount'   => is_numeric($quote->amount) ? (int) $quote->amount : 0,
             'currency' => is_string($quote->currency) ? $quote->currency : null,
+            'lines'    => $lines,
         ];
     }
 }

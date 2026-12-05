@@ -3,6 +3,7 @@
 use Fleetbase\ExtendedServiceRates\Admin\OrderFormOptions;
 use Fleetbase\ExtendedServiceRates\Models\RateListRow;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Subjects;
 
@@ -40,8 +41,34 @@ test('a customer without a row gets the default profile\'s rate methods and orde
         ->and(formOptions(null))->toBe($options)
         ->and(formOptions('not-a-contact'))->toBe($options);
     foreach ($options['attributes'] as $attribute) {
-        expect(array_keys($attribute))->toBe(['key', 'label', 'type']);
+        expect(array_keys($attribute))->toBe(['key', 'label', 'type', 'choices', 'unit']);
     }
+});
+
+test('a choice attribute offers its choices and a number attribute its unit; order-scope attributes only', function () {
+    $definition = Profiles::set(Profiles::example(), 'attributes.1', [
+        'key' => 'level', 'name' => 'Service level', 'scope' => 'order', 'type' => 'choice', 'required' => false,
+        'choices' => [['key' => 'std', 'name' => 'Standard'], ['key' => 'rush', 'name' => 'Rush']],
+    ]);
+    $definition = Profiles::set($definition, 'attributes.2', [
+        'key' => 'wait', 'name' => 'Waiting', 'scope' => 'order', 'type' => 'number', 'required' => false, 'unit' => 'h',
+    ]);
+    $definition = Profiles::set($definition, 'attributes.3', [
+        'key' => 'fragile', 'name' => 'Fragile', 'scope' => 'entity', 'type' => 'boolean', 'required' => false,
+    ]);
+    Subjects::settings('a', Stores::profile('a', $definition)->uuid);
+
+    $byKey = [];
+    foreach (formOptions(Database::customer('a'))['attributes'] as $attribute) {
+        $byKey[$attribute['key']] = $attribute;
+    }
+
+    expect(array_keys($byKey))->toBe(['extra', 'level', 'wait'])
+        ->and($byKey['level']['choices'])->toBe([['key' => 'std', 'label' => 'Standard'], ['key' => 'rush', 'label' => 'Rush']])
+        ->and($byKey['level']['unit'])->toBeNull()
+        ->and($byKey['wait']['unit'])->toBe('h')
+        ->and($byKey['wait']['choices'])->toBe([])
+        ->and($byKey['extra']['choices'])->toBe([]);
 });
 
 test('a customer on the default offers its own rows only', function () {

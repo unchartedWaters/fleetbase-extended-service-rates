@@ -5,7 +5,14 @@
             <p class="text-red-700 dark:text-red-300" role="alert" data-test-esr-rating-failure>{{this.failureText}}</p>
             <Button class="mt-2" @size="xs" @text={{t "extended-service-rates.order-rating.reload"}} @onClick={{this.load}} data-test-esr-rating-reload />
         {{else if (eq this.status "priced")}}
-            <div data-test-esr-rating-total>{{t "extended-service-rates.order-rating.total"}}: {{this.total}}</div>
+            {{#if this.lines.length}}
+                <ul class="mb-2" data-test-esr-rating-lines>
+                    {{#each this.lines as |line index|}}
+                        <li class="flex justify-between" data-test-esr-rating-line={{index}}><span>{{line.name}}</span><span>{{line.amount}}</span></li>
+                    {{/each}}
+                </ul>
+            {{/if}}
+            <div class="font-semibold" data-test-esr-rating-total>{{t "extended-service-rates.order-rating.total"}}: {{this.total}}</div>
             {{#if this.rating.profile}}
                 <div class="text-xs text-gray-500 dark:text-gray-400" data-test-esr-rating-profile>{{t
                         "extended-service-rates.order-rating.profile"

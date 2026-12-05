@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Config;
  */
 final class FleetOpsOrderSource implements OrderSource
 {
-    /** What Fleet-Ops stores in orders.customer_type for a contact (Order::customerIsContact compares it). */
+    /** What Fleet-Ops stores in orders.customer_type for a contact, though 0.9 stores it with a leading backslash. */
     public const CONTACT = 'Fleetbase\\FleetOps\\Models\\Contact';
 
     public function subject(string $company, string $orderUuid): ?RatingSubject
@@ -57,7 +57,7 @@ final class FleetOpsOrderSource implements OrderSource
             company: $company,
             orderUuid: $orderUuid,
             customerUuid: is_string($order->customer_uuid) ? $order->customer_uuid : null,
-            customerIsContact: $order->customer_type === self::CONTACT,
+            customerIsContact: is_string($order->customer_type) && ltrim($order->customer_type, '\\') === self::CONTACT,
             scheduledAt: is_string($order->scheduled_at) ? $order->scheduled_at : null,
             createdAt: is_string($order->created_at) ? $order->created_at : null,
             // 0 is Fleet-Ops' "not computed" (places without coordinates), so it is unknown, not a trip of 0 m.

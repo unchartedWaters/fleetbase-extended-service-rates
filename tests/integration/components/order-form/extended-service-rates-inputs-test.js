@@ -12,7 +12,20 @@ const OPTIONS = {
         { key: 'exp', name: 'Express' },
     ],
     rows: [{ uuid: 'row-1', label: 'Calgary to Edmonton' }],
-    attributes: [{ key: 'pallets', label: 'Pallets', type: 'number' }],
+    attributes: [
+        { key: 'pallets', label: 'Pallets', type: 'number', choices: [], unit: 'pl' },
+        {
+            key: 'level',
+            label: 'Service level',
+            type: 'choice',
+            choices: [
+                { key: 'std', label: 'Standard' },
+                { key: 'rush', label: 'Rush' },
+            ],
+            unit: null,
+        },
+        { key: 'extra', label: 'Extra handling', type: 'boolean', choices: [], unit: null },
+    ],
 };
 
 module('Integration | Component | order-form/extended-service-rates-inputs', (hooks) => {
@@ -58,9 +71,45 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
 
         await fillIn('[data-test-esr-service-rate]', 'exp');
         await fillIn('[data-test-esr-row]', 'row-1');
-        await fillIn('[data-test-esr-attribute="pallets"]', '3');
+        await fillIn('input[data-test-esr-attribute="pallets"]', '3');
 
         assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'exp', row: 'row-1', attributes: { pallets: 3 } });
+    });
+
+    test('has a heading and a plain name for the row picker', async function (assert) {
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-heading]').hasText('Extended Service Rates');
+        assert.dom('label[for="esr-row"]').hasText('Rate list row');
+    });
+
+    test('a choice is a select, a yes or no is a checkbox, a number shows its unit', async function (assert) {
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('select[data-test-esr-attribute="level"] option').exists({ count: 3 }, 'a blank option and two choices');
+        assert.dom('input[type="checkbox"][data-test-esr-attribute="extra"]').exists();
+        assert.dom('[data-test-esr-attribute-unit="pallets"]').hasText('pl');
+
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+        await fillIn('select[data-test-esr-attribute="level"]', 'rush');
+        await click('[data-test-esr-attribute="extra"]');
+        assert.deepEqual(this.order.meta.extended_service_rates.attributes, { level: 'rush', extra: true });
+
+        await click('[data-test-esr-attribute="extra"]');
+        await fillIn('select[data-test-esr-attribute="level"]', '');
+        assert.deepEqual(this.order.meta.extended_service_rates.attributes, {}, 'unset values are not sent');
+    });
+
+    test('the rate method hint is calm until the user has touched the field', async function (assert) {
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-service-rate-required]').exists();
+        assert.dom('[data-test-esr-service-rate-required]').doesNotHaveAttribute('role', 'alert');
+
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+        await fillIn('[data-test-esr-service-rate]', '');
+
+        assert.dom('[data-test-esr-service-rate-required]').hasAttribute('role', 'alert');
     });
 
     test('blocks saving until one of several service rates is chosen', async function (assert) {

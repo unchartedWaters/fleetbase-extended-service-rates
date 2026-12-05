@@ -5,7 +5,11 @@ import { hbs } from 'ember-cli-htmlbars';
 import { setupEngineRenderingTest } from 'dummy/tests/helpers/engine';
 
 const FAILED = { status: 'failed', quote: null, problem: { key: 'extended-service-rates.order.rating-error', params: {} }, profile: null };
-const PRICED = { status: 'priced', quote: { uuid: 'q1', amount: 12550, currency: 'USD' }, problem: null, profile: { key: 'std', version: 3 } };
+const LINES = [
+    { name: 'Route delivery', code: 'ROUTE', amount: 10000 },
+    { name: 'Fuel surcharge', code: 'FUEL', amount: 2550 },
+];
+const PRICED = { status: 'priced', quote: { uuid: 'q1', amount: 12550, currency: 'USD', lines: LINES }, problem: null, profile: { key: 'std', version: 3 } };
 
 module('Integration | Component | order-details/extended-service-rates-rating', (hooks) => {
     setupEngineRenderingTest(hooks);
@@ -54,6 +58,21 @@ module('Integration | Component | order-details/extended-service-rates-rating', 
         assert.dom('[data-test-esr-rating-total]').includesText('$125.50');
         assert.dom('[data-test-esr-rating-profile]').includesText('std').includesText('3');
         assert.dom('[data-test-esr-rating-retry]').doesNotExist();
+    });
+
+    test('a priced order lists its lines, and an order without lines lists none', async function (assert) {
+        this.answer = PRICED;
+
+        await render(hbs`<OrderDetails::ExtendedServiceRatesRating @resource={{this.order}} />`);
+
+        assert.dom('[data-test-esr-rating-line]').exists({ count: 2 });
+        assert.dom('[data-test-esr-rating-line="0"]').includesText('Route delivery').includesText('$100.00');
+        assert.dom('[data-test-esr-rating-line="1"]').includesText('Fuel surcharge').includesText('$25.50');
+
+        this.answer = { ...PRICED, quote: { ...PRICED.quote, lines: [] } };
+        await render(hbs`<OrderDetails::ExtendedServiceRatesRating @resource={{this.order}} />`);
+        assert.dom('[data-test-esr-rating-line]').doesNotExist();
+        assert.dom('[data-test-esr-rating-total]').exists();
     });
 
     test('a failed order shows the message and retry prices it again', async function (assert) {
