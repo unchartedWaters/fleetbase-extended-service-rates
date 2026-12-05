@@ -1,0 +1,13 @@
+{{#unless this.complete}}
+    <div class="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/30" data-test-checklist>
+        <h2 class="mb-2 text-sm font-semibold text-gray-900 dark:text-white">{{t "extended-service-rates.console.checklist.title"}}</h2>
+        <ol class="space-y-1 text-sm text-gray-700 dark:text-gray-200">
+            {{#each this.steps as |step|}}
+                <li data-test-step={{step.id}} data-done={{if step.done "true" "false"}}>
+                    <span aria-hidden="true">{{if step.done "✓" "○"}}</span>
+                    <span class={{if step.done "line-through opacity-60"}}>{{t (concat "extended-service-rates.console.checklist." step.id)}}</span>
+                </li>
+            {{/each}}
+        </ol>
+    </div>
+{{/unless}}

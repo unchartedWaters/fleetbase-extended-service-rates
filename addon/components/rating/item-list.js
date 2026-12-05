@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
-import { kindOf, variantNames, newItem, moveItem, removeItem, problemsWithin } from '../../utils/profile-form';
+import { kindOf, variantNames, variantOf, newItem, moveItem, removeItem, problemsWithin } from '../../utils/profile-form';
 
 // A list of profile elements of one kind: a section's rules, or a nested list such as a service
 // rate's tiers. Elements are added (choosing a variant), moved and removed; rule order matters
@@ -13,6 +13,14 @@ export default class RatingItemListComponent extends Component {
     @service intl;
     @tracked addVariant = null;
     @tracked drawn = 0;
+    // The codes the list held when it opened: an item with another code was added since, so it starts
+    // open and its code can still be typed.
+    saved = new Set((this.args.items ?? []).map((item) => item?.key).filter((key) => typeof key === 'string' && key !== ''));
+
+    // Collapsing, Advanced and the code lock apply to a section's own list, not to nested ones.
+    get top() {
+        return !this.args.path.includes('.');
+    }
 
     get kind() {
         return kindOf(this.args.env.form, this.args.kind);
@@ -39,6 +47,10 @@ export default class RatingItemListComponent extends Component {
 
         return this.items.map((item, index) => {
             const path = `${this.args.path}.${index}`;
+            const problems = problemsWithin(this.args.env.problems, path).length;
+            const fresh = typeof item?.key === 'string' && !this.saved.has(item.key);
+            const variant = variantOf(this.kind, item);
+            const variantKey = `extended-service-rates.console.variant.${variant}`;
 
             return {
                 id: `${this.drawn}.${path}`,
@@ -49,7 +61,13 @@ export default class RatingItemListComponent extends Component {
                 title: this.titleOf(item, index),
                 first: index === 0,
                 last: index === last,
-                problems: problemsWithin(this.args.env.problems, path).length,
+                problems,
+                fresh,
+                // A saved item's code is locked: customer overrides and scheduled changes refer to it.
+                lockKey: this.top && !this.args.env.isNew && !fresh,
+                subtitle: variant && this.intl.exists(variantKey) ? this.intl.t(variantKey) : null,
+                // Long lists stay short: only a new item, one with problems, or the only item is open.
+                open: !this.top || fresh || problems > 0 || this.items.length === 1,
             };
         });
     }

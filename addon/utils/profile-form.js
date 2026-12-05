@@ -331,3 +331,14 @@ export function helpFor(intl, kind, name) {
 
     return null;
 }
+
+// A key suggested from a name: lowercase letters and digits joined by _, at most 64 characters, so
+// it passes the profile's key rule. A name with no Latin letters or digits suggests nothing.
+export function keyFrom(name) {
+    return String(name ?? '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+/, '')
+        .slice(0, 64)
+        .replace(/_+$/, '');
+}

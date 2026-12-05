@@ -15,8 +15,18 @@
         </div>
     {{/if}}
     {{#each this.fields key="path" as |entry|}}
-        <Rating::Field @env={{@env}} @kind={{@kind}} @field={{entry.field}} @value={{get this.value entry.field.name}} @path={{entry.path}} @context={{this.context}} @onChange={{fn this.setField entry.field.name}} />
+        <Rating::Field @env={{@env}} @kind={{@kind}} @field={{entry.field}} @value={{get this.value entry.field.name}} @path={{entry.path}} @context={{this.context}} @locked={{entry.locked}} @onChange={{fn this.setField entry.field.name}} />
     {{/each}}
+    {{#if this.advancedFields.length}}
+        <details open={{this.advancedOpen}} data-test-advanced={{@path}}>
+            <summary class="cursor-pointer text-sm font-semibold text-gray-700 dark:text-gray-200">{{t "extended-service-rates.console.editor.advanced"}}</summary>
+            <div class="mt-2 space-y-3">
+                {{#each this.advancedFields key="path" as |entry|}}
+                    <Rating::Field @env={{@env}} @kind={{@kind}} @field={{entry.field}} @value={{get this.value entry.field.name}} @path={{entry.path}} @context={{this.context}} @locked={{entry.locked}} @onChange={{fn this.setField entry.field.name}} />
+                {{/each}}
+            </div>
+        </details>
+    {{/if}}
     {{#each this.unknown key="path" as |entry|}}
         <div class="rounded border border-yellow-300 bg-yellow-50 p-2 text-sm dark:border-yellow-700 dark:bg-yellow-900" data-test-unknown={{entry.path}}>
             <span class="font-mono">{{entry.name}}</span>

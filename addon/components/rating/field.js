@@ -28,8 +28,13 @@ export default class RatingFieldComponent extends Component {
         return problemsAt(this.env.problems, this.args.path);
     }
 
+    // Set at creation and never changed: a fixed field of a saved profile, unless the list decides.
+    get fixedNote() {
+        return this.args.locked === undefined && this.field.fixed && !this.env.isNew;
+    }
+
     get disabled() {
-        return this.env.readOnly || (this.field.fixed && !this.env.isNew);
+        return this.env.readOnly || (this.args.locked ?? (this.field.fixed && !this.env.isNew));
     }
 
     get isScalar() {

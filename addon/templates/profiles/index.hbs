@@ -2,6 +2,7 @@
     <Button @type="primary" @icon="plus" @text={{t "extended-service-rates.console.profiles.new"}} @onClick={{this.create}} />
 </Layout::Section::Header>
 <Layout::Section::Body @padded={{true}} class="overflow-y-auto h-full">
+    <Rating::SetupChecklist @profiles={{@model.profiles}} @settings={{@model.settings}} />
     <Rating::SettingsPanel @settings={{@model.settings}} @onSave={{this.saveSettings}} />
     <Rating::ProfilesList @profiles={{@model.profiles}} @defaultKey={{@model.settings.default_profile}} @onOpen={{this.open}} />
 </Layout::Section::Body>
