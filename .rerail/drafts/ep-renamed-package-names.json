@@ -1,0 +1,56 @@
+{
+  "kind": "code",
+  "rule": {
+    "format": "rerail.policy/v1",
+    "id": "local:ep-renamed-package-names",
+    "revision": 1,
+    "mode": "steer",
+    "title": "Use the renamed package names",
+    "description": "The packages are extended-service-rates-api and extended-service-rates-engine. The enhanced-pricing package names must not return.",
+    "scope": {
+      "include": [
+        "**/*"
+      ],
+      "exclude": [
+        "**/*.lock",
+        "**/package-lock.json",
+        "**/pnpm-lock.yaml",
+        ".rerail/**"
+      ]
+    },
+    "clauses": [
+      {
+        "id": "ep-renamed-package-names",
+        "forbid": {
+          "regex": {
+            "source": "file.content",
+            "pattern": "\\benhanced-pricing-(?:api|engine)\\b"
+          }
+        },
+        "violation": {
+          "code": "OLD_PACKAGE_NAME",
+          "anchor": "witness.span",
+          "message": "Use the extended-service-rates package names."
+        }
+      }
+    ]
+  },
+  "cases": {
+    "caught": [
+      {
+        "path": "docs/SETUP.md",
+        "content": "composer require unchartedwaters/enhanced-pricing-api\n"
+      }
+    ],
+    "passed": [
+      {
+        "path": "docs/SETUP.md",
+        "content": "composer require unchartedwaters/extended-service-rates-api\n"
+      },
+      {
+        "path": "docs/SETUP.md",
+        "content": "See the fleetbase-enhanced-pricing repository.\n"
+      }
+    ]
+  }
+}

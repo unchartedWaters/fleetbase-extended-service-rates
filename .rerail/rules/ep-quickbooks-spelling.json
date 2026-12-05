@@ -1,0 +1,35 @@
+{
+  "format": "rerail.policy/v1",
+  "id": "local:ep-quickbooks-spelling",
+  "revision": 1,
+  "mode": "steer",
+  "title": "Write QuickBooks in readable text",
+  "description": "Readable text spells the brand QuickBooks. Code identifiers keep their spelling.",
+  "scope": {
+    "include": [
+      "**/*.md",
+      "translations/**/*.yaml",
+      "addon/**/*.hbs"
+    ],
+    "exclude": [
+      "THIRD-PARTY-LICENSES.md",
+      ".rerail/**"
+    ]
+  },
+  "clauses": [
+    {
+      "id": "ep-quickbooks-spelling",
+      "forbid": {
+        "regex": {
+          "source": "file.content",
+          "pattern": "(?m)(?:^|[^\\\\A-Za-z0-9_/@.-])Quickbooks(?:[^A-Za-z0-9_\\\\(:-]|$)"
+        }
+      },
+      "violation": {
+        "code": "QB_BRAND_SPELLING",
+        "anchor": "witness.span",
+        "message": "Write QuickBooks (capital B) in text people read. Only code identifiers keep the old spelling."
+      }
+    }
+  ]
+}

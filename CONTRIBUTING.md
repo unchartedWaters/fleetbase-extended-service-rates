@@ -83,3 +83,11 @@ python3 -m lizard -L 50 -w server/src
 
 PHP lines stay within 120 characters (PHPCS PSR12), and markdown lines
 within 80 (markdownlint MD013).
+
+## Rerail rules
+
+`.rerail/` holds rules for [Rerail](https://neralabs.github.io/rerail/), which
+steers a coding agent back when it breaks a convention in this guide, such as
+integer-cent money, the rate structure naming, or 120-column PHP. Each rule has
+a draft with the cases that prove it. See
+[`.rerail/README.md`](.rerail/README.md) for how to test, add or change one.

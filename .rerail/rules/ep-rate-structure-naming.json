@@ -1,0 +1,35 @@
+{
+  "format": "rerail.policy/v1",
+  "id": "local:ep-rate-structure-naming",
+  "revision": 1,
+  "mode": "steer",
+  "title": "Say rate structure and rate list",
+  "description": "A profile's column layout is a rate structure and a customer's rows are a rate list. The older terms must not return.",
+  "scope": {
+    "include": [
+      "**/*"
+    ],
+    "exclude": [
+      "**/*.lock",
+      "**/package-lock.json",
+      "**/pnpm-lock.yaml",
+      ".rerail/**"
+    ]
+  },
+  "clauses": [
+    {
+      "id": "ep-rate-structure-naming",
+      "forbid": {
+        "regex": {
+          "source": "file.content",
+          "pattern": "(?i)\\brate[ _-]?(?:table|card)s?\\b|\\bprice[ _-]?(?:table|list)s?\\b"
+        }
+      },
+      "violation": {
+        "code": "OLD_RATE_TERMS",
+        "anchor": "witness.span",
+        "message": "Use \"rate structure\" for the column layout and \"rate list\" for a customer's rows."
+      }
+    }
+  ]
+}

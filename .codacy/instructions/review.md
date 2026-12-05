@@ -65,6 +65,9 @@
 - Branch from `main`; PRs target `main`. One concern per PR, minimum change.
 - `package.json`, `composer.json` and `extension.json` versions must match
   (`check_versions.py`).
+- `.rerail/rules/*.json` and `.rerail/drafts/*.json` change together: a draft
+  holds the same rule plus its caught and passed cases, and `RerailRulesTest`
+  fails when they differ. A new rule starts as a draft.
 - The npm pack must keep the manifests, the service provider,
   `translations/en-us.yaml`, `server/src/Rating/` and `server/src/Profile/`
   (`check_registry_manifest.py`).
