@@ -72,9 +72,9 @@ test('an order never priced is none', function () {
 test('a priced order shows its quote amount in minor units, its profile and its source', function () {
     Capsule::table('service_quotes')->insert(['uuid' => 'q1', 'company_uuid' => $this->company, 'amount' => '5400', 'currency' => 'USD']);
     Capsule::table('service_quote_items')->insert([
-        ['uuid' => 'i2', 'service_quote_uuid' => 'q1', 'amount' => '900', 'currency' => 'USD', 'details' => 'Fuel surcharge', 'code' => 'FUEL'],
-        ['uuid' => 'i1', 'service_quote_uuid' => 'q1', 'amount' => '4500', 'currency' => 'USD', 'details' => 'Route delivery', 'code' => 'ROUTE'],
-        ['uuid' => 'i3', 'service_quote_uuid' => 'q-other', 'amount' => '1', 'currency' => 'USD', 'details' => 'Not this quote', 'code' => 'X'],
+        ['uuid' => 'i2', 'service_quote_uuid' => 'q1', 'amount' => '900', 'currency' => 'USD', 'details' => 'Fuel surcharge', 'code' => 'FUEL', 'deleted_at' => null],
+        ['uuid' => 'i1', 'service_quote_uuid' => 'q1', 'amount' => '4500', 'currency' => 'USD', 'details' => 'Route delivery', 'code' => 'ROUTE', 'deleted_at' => null],
+        ['uuid' => 'i3', 'service_quote_uuid' => 'q-other', 'amount' => '1', 'currency' => 'USD', 'details' => 'Not this quote', 'code' => 'X', 'deleted_at' => null],
         ['uuid' => 'i4', 'service_quote_uuid' => 'q1', 'amount' => '7', 'currency' => 'USD', 'details' => 'Deleted', 'code' => 'D', 'deleted_at' => '2027-01-01 00:00:00'],
     ]);
     ratingRow('priced', ['quote_uuid' => 'q1', 'profile_key' => 'main', 'profile_version' => 3, 'source' => ['default' => true]]);
