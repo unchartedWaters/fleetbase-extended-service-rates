@@ -10,5 +10,7 @@
     {{/if}}
 </p>
 {{#each (array @model.profile.version.number) as |number|}}
-    <Rating::ProfileEditor @form={{@model.form}} @profile={{@model.profile}} @definition={{@model.profile.version.definition}} @builtOn={{number}} @readOnly={{true}} />
+    <Rating::ProfileSummary @form={{@model.form}} @definition={{@model.profile.version.definition}}>
+        <Rating::ProfileEditor @form={{@model.form}} @profile={{@model.profile}} @definition={{@model.profile.version.definition}} @builtOn={{number}} @readOnly={{true}} />
+    </Rating::ProfileSummary>
 {{/each}}

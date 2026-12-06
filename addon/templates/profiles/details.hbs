@@ -4,6 +4,7 @@
     <Button @type="primary" @icon="pencil" @text={{t "extended-service-rates.console.profile.edit"}} @onClick={{this.edit}} data-test-edit />
 </Layout::Section::Header>
 <Layout::Section::Body class="overflow-y-auto h-full">
+    <div class="px-4 pt-3 lg:px-10"><Rating::ProfileRename @name={{@model.profile.name}} @onSave={{this.rename}} /></div>
     <nav class="flex space-x-4 border-b border-gray-200 px-4 lg:px-10 dark:border-gray-700" aria-label={{@model.profile.name}}>
         <LinkTo @route="profiles.details.index" @model={{@model.key}} @query={{hash version=null}} class="rating-tab py-3 text-sm" @activeClass="font-semibold border-b-2 border-blue-500">
             {{t "extended-service-rates.console.profile.tabs.overview"}}

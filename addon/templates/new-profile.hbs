@@ -1,4 +1,9 @@
 <Layout::Section::Header @title={{t "extended-service-rates.console.editor.new-title"}} />
 <Layout::Section::Body @padded={{true}} class="overflow-y-auto h-full">
-    <Rating::ProfileEditor @form={{@model.form}} @definition={{@model.definition}} @isNew={{true}} @startName={{@model.startName}} @calendars={{this.ratingApi.holidayCalendars}} @onSave={{this.save}} @onDirty={{this.setDirty}} @onCancel={{this.cancel}} />
+    <Rating::SamplePicker @samples={{@model.samples}} @onPick={{this.pick}} />
+    {{! The editor is drawn again when the sample changes. }}
+    {{! template-lint-disable no-unused-block-params }}
+    {{#each (array this.sample.key) as |sampleKey|}}
+        <Rating::ProfileEditor @form={{@model.form}} @definition={{this.definition}} @isNew={{true}} @startName={{this.startName}} @calendars={{this.ratingApi.holidayCalendars}} @onSave={{this.save}} @onDirty={{this.setDirty}} @onCancel={{this.cancel}} />
+    {{/each}}
 </Layout::Section::Body>

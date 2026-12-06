@@ -5,6 +5,7 @@ namespace Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1;
 use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
 use Fleetbase\ExtendedServiceRates\Admin\ProfileForm;
 use Fleetbase\ExtendedServiceRates\Admin\Profiles;
+use Fleetbase\ExtendedServiceRates\Admin\Samples;
 use Fleetbase\ExtendedServiceRates\Support\Authorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,26 @@ class ProfileController extends ConsoleController
             self::object($request, 'definition'),
             $this->user(),
         ), 201);
+    }
+
+    public function rename(Request $request, string $key): JsonResponse
+    {
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES);
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        return $this->respond(fn () => $this->profiles()->rename($key, self::text($request, 'name')));
+    }
+
+    public function samples(Request $request): JsonResponse
+    {
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES);
+        if ($refused !== null) {
+            return $refused;
+        }
+
+        return new JsonResponse(['samples' => Samples::all()]);
     }
 
     /**

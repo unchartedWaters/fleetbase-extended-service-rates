@@ -1,0 +1,94 @@
+{
+  "name": "Distance courier",
+  "description": "Charges by distance with a base fee, an 11% fuel surcharge and waiting time added by hand. Change the rates, then add what else you charge for.",
+  "definition": {
+    "currency": "USD",
+    "scheduling_timezone": "UTC",
+    "distance_unit": "km",
+    "products": [
+      {
+        "code": "DISTANCE",
+        "name": "Distance delivery"
+      },
+      {
+        "code": "PERCENT",
+        "name": "Fuel surcharge"
+      },
+      {
+        "code": "HOURLY",
+        "name": "Waiting time"
+      }
+    ],
+    "attributes": [],
+    "entity_types": [
+      {
+        "key": "standard",
+        "name": "Standard"
+      }
+    ],
+    "default_entity_type": "standard",
+    "rate_structures": [],
+    "service_rates": [
+      {
+        "key": "distance",
+        "name": "Distance delivery",
+        "product": "DISTANCE",
+        "rate_structure": null,
+        "line_name": {
+          "text": "Distance"
+        },
+        "method": "per_meter",
+        "per_meter": {
+          "rate": 210,
+          "base_fee": 1400,
+          "minimum_distance": 10,
+          "maximum_distance": 1000,
+          "rounding": "up"
+        },
+        "minimum": null,
+        "enabled": true
+      }
+    ],
+    "fees": [],
+    "subtotal_fees": [
+      {
+        "key": "fuel",
+        "name": "Fuel surcharge",
+        "product": "PERCENT",
+        "applies_to": [
+          "DISTANCE"
+        ],
+        "requires": [],
+        "skipped_for": [],
+        "mode": "percentage",
+        "percentage": 1100,
+        "amount": null,
+        "charge": "per_order",
+        "if_missing": "stop",
+        "minimum": null,
+        "maximum": null,
+        "effective_from": null,
+        "effective_until": null,
+        "enabled": true
+      }
+    ],
+    "manual_charges": [
+      {
+        "key": "waiting",
+        "name": "Waiting time",
+        "product": "HOURLY",
+        "amount": 4200,
+        "entered": null,
+        "quantity": {
+          "unit": "h",
+          "step": "0.25",
+          "maximum": "24"
+        },
+        "offered": true,
+        "effective_from": null,
+        "effective_until": null
+      }
+    ],
+    "holiday_lists": {}
+  }
+}

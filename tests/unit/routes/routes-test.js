@@ -88,10 +88,12 @@ module('Unit | Route | console routes', (hooks) => {
     });
 
     test('a new profile starts with every section empty and its general fields blank', async function (assert) {
-        api(this.owner, {});
+        api(this.owner, { 'admin/samples': { samples: [{ key: 'courier' }] } });
         this.owner.register('route:test-new-profile', NewProfileRoute);
 
-        const { definition } = await this.owner.lookup('route:test-new-profile').model();
+        const { definition, samples } = await this.owner.lookup('route:test-new-profile').model();
+
+        assert.deepEqual(samples, [{ key: 'courier' }], "the server's samples are offered");
 
         assert.deepEqual(definition.products, []);
         assert.deepEqual(definition.fees, []);

@@ -1,6 +1,7 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
+import { tracked } from '@glimmer/tracking';
 import { route } from '../utils/route-names';
 
 export default class NewProfileController extends Controller {
@@ -11,7 +12,22 @@ export default class NewProfileController extends Controller {
 
     queryParams = ['from'];
     from = null;
+    @tracked sample = null;
     dirty = false;
+
+    get definition() {
+        return this.sample?.definition ?? this.model.definition;
+    }
+
+    get startName() {
+        return this.sample?.name ?? this.model.startName;
+    }
+
+    // The editor is drawn again from the sample, so edits to the one before are dropped.
+    @action pick(sample) {
+        this.sample = sample;
+        this.dirty = false;
+    }
 
     @action setDirty(dirty) {
         this.dirty = dirty;
