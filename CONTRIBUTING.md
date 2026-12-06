@@ -55,6 +55,14 @@ order details panel come in later releases.
   [docs/rating-engine.md](docs/rating-engine.md);
   `server/tests/DocumentationTest.php` checks its example against the engine.
 
+## Design
+
+UI changes follow [docs/DESIGN.md](docs/DESIGN.md): voice, colours, type,
+spacing and the components the engine builds from. Every Tailwind colour
+class in `addon/` must be documented by a token in
+[docs/design-tokens.json](docs/design-tokens.json);
+`python3 .github/workflows/check_design_tokens.py` checks this in CI.
+
 ## Tests
 
 Tests come first: a new rule or fix starts with a failing test.
