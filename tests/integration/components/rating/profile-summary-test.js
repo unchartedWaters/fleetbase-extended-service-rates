@@ -17,6 +17,7 @@ module('Integration | Component | rating/profile-summary', (hooks) => {
         assert.dom('[data-test-summary-general]').includesText('USD');
         assert.dom('[data-test-summary-section="fees"] [data-test-summary-count]').hasText(String(this.definition.fees.length));
         assert.dom('[data-test-summary-section="fees"]').includesText('Additional fee');
+        assert.dom('[data-test-summary-section="fees"] h3').includesText('Fees');
         assert.dom('[data-test-summary-section="fees"] [data-test-summary-item]').exists({ count: this.definition.fees.length });
         assert.dom('[data-test-summary-section="products"] [data-test-summary-item]').exists({ count: this.definition.products.length });
     });
