@@ -22,8 +22,8 @@ export default class RatingProfileEditorComponent extends Component {
     @tracked confirming = null;
     @tracked saving = false;
     @tracked inputErrors = new Set();
-    @tracked key = '';
-    @tracked name = '';
+    @tracked name = this.args.startName ?? '';
+    @tracked key = slug(this.name);
     keyTyped = false;
     dirty = false;
     lastBuiltOn = null;

@@ -261,3 +261,35 @@ test('saving a customer with no profile needs a default profile', function () {
     expect($refusal['status'])->toBe(422)
         ->and($refusal['problems'][0]['key'])->toBe('extended-service-rates.store.no-default-profile');
 });
+
+test('finding a customer to add shows where each one is now', function () {
+    $profile = Stores::profile('a');
+    $other   = Stores::profile('a', null, 'other');
+    Stores::for('a')->saveCustomer(Database::customer('a', 1), $profile);
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), $other);
+
+    $found = adminCustomers()->find('main', 'CUSTOMER');
+
+    expect($found)->toBe([
+        ['uuid' => Database::customer('a', 1), 'name' => 'Customer a 1', 'where' => 'here', 'profile' => 'main'],
+        ['uuid' => Database::customer('a', 2), 'name' => 'Customer a 2', 'where' => 'other', 'profile' => 'other'],
+    ])->and(adminCustomers()->find('main', 'a 2'))->toHaveCount(1)
+        ->and(adminCustomers()->find('main', 'nobody'))->toBe([]);
+});
+
+test('a customer with no record is on the company default, and the contacts that are not customers are not found', function () {
+    Stores::profile('a');
+    $found = adminCustomers()->find('main', '');
+
+    expect(array_column($found, 'where'))->toBe(['default', 'default'])
+        ->and(array_column($found, 'name'))->toBe(['Customer a 1', 'Customer a 2'])
+        ->and(array_column($found, 'profile'))->toBe([null, null]);
+});
+
+test('another company\'s customers are never found, and an unknown profile is refused', function () {
+    Stores::profile('a');
+    Stores::profile('b');
+
+    expect(array_column(adminCustomers('b')->find('main', ''), 'name'))->toBe(['Customer b 1', 'Customer b 2']);
+    expect(fn () => adminCustomers()->find('missing', ''))->toThrow(AdminRefused::class);
+});
