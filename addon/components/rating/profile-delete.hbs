@@ -1,0 +1,12 @@
+<span data-test-profile-delete>
+    {{#if this.asking}}
+        <span class="mr-2 text-sm text-red-700 dark:text-red-300" role="alert" data-test-delete-confirm>{{t "extended-service-rates.console.profile.delete-confirm" name=@name}}</span>
+        <Button @type="danger" @text={{t "extended-service-rates.console.profile.delete-yes"}} @isLoading={{this.busy}} @onClick={{this.confirm}} data-test-delete-yes />
+        <Button @text={{t "extended-service-rates.console.cancel"}} @onClick={{this.cancel}} data-test-delete-no />
+        {{#if this.failureText}}
+            <span class="ml-2 text-sm text-red-700 dark:text-red-300" role="alert" data-test-delete-failure>{{this.failureText}}</span>
+        {{/if}}
+    {{else}}
+        <Button @icon="trash" @text={{t "extended-service-rates.console.profile.delete"}} @onClick={{this.ask}} data-test-delete />
+    {{/if}}
+</span>

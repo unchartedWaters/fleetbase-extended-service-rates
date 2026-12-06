@@ -68,3 +68,12 @@ test('the default can be cleared while rating is off', function () {
 
     expect(adminSettings()->save(['default_profile' => null])['default_profile'])->toBeNull();
 });
+
+test('an archived profile is not offered or accepted as the default', function () {
+    Stores::profile('a');
+    $other = Stores::profile('a', null, 'other');
+    Stores::for('a')->archiveProfile($other, true);
+
+    expect(array_column(adminSettings()->show()['profiles'], 'key'))->toBe(['main'])
+        ->and(fn () => adminSettings()->save(['default_profile' => 'other']))->toThrow(Fleetbase\ExtendedServiceRates\Admin\AdminRefused::class);
+});

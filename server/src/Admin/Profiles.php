@@ -29,11 +29,16 @@ final class Profiles
     }
 
     /**
+     * @param bool $withArchived include deleted (archived) profiles, which only an administrator sees
+     *
      * @return list<array<string, mixed>>
      */
-    public function list(): array
+    public function list(bool $withArchived = true): array
     {
         $query     = Profile::ofCompany($this->company);
+        if ($withArchived === false) {
+            $query->getQuery()->whereNull('archived_at');
+        }
         $query->getQuery()->orderBy('name')->orderBy('key');
         $profiles  = Profile::listOf($query);
         $versions  = [];
@@ -108,6 +113,20 @@ final class Profiles
     {
         try {
             $this->store->createProfile($key, $name, $definition, $userUuid);
+        } catch (StoreRefused $refused) {
+            throw AdminRefused::fromStore($refused);
+        }
+
+        return $this->show($key);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function archive(string $key, bool $archived): array
+    {
+        try {
+            $this->store->archiveProfile($this->profile($key), $archived);
         } catch (StoreRefused $refused) {
             throw AdminRefused::fromStore($refused);
         }
@@ -204,6 +223,7 @@ final class Profiles
             'currency'        => $profile->currency,
             'distance_unit'   => $profile->distance_unit,
             'current_version' => $profile->current_version,
+            'archived'        => $profile->archived_at !== null,
         ];
     }
 

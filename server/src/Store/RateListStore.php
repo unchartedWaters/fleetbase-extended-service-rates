@@ -51,7 +51,9 @@ final class RateListStore
         }
 
         $save = function () use ($customerUuid, $profile, $effective, $overrides, $meta, $acceptLargeChange): Customer {
-            $this->context->lock($effective);
+            if ($this->context->lock($effective)->archived_at !== null) {
+                throw StoreRefused::refuse('profile-archived', [], 'profile');
+            }
             $customer = Customer::firstOf(
                 Customer::ofCompany($this->context->company)->where('customer_uuid', $customerUuid),
             ) ?? new Customer(['company_uuid' => $this->context->company, 'customer_uuid' => $customerUuid]);

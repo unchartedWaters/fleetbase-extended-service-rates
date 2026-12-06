@@ -222,3 +222,45 @@ test('a rename needs a name that fits, and only the company\'s own profile can b
         ->and(adminRefusal(fn () => adminProfiles()->rename('missing', 'X'))['status'])->toBe(404)
         ->and(adminProfiles('b')->show('main')['name'])->toBe('Main');
 });
+
+test('an unused profile is archived and restored, and keeps its versions', function () {
+    Stores::profile('a');
+    Stores::profile('a', null, 'other');
+
+    $archived = adminProfiles()->archive('other', true);
+    $listed   = array_column(adminProfiles()->list(), 'archived', 'key');
+
+    expect($archived)->toMatchArray(['key' => 'other', 'archived' => true, 'current_version' => 1])
+        ->and($listed)->toBe(['main' => false, 'other' => true])
+        ->and(adminProfiles()->archive('other', true)['archived'])->toBeTrue()
+        ->and(adminProfiles()->archive('other', false)['archived'])->toBeFalse()
+        ->and(adminProfiles()->show('other')['version']['number'])->toBe(1);
+
+    adminProfiles()->archive('other', true);
+
+    expect(array_column(adminProfiles()->list(false), 'key'))->toBe(['main']);
+});
+
+test('the default profile and a profile with customers cannot be archived', function () {
+    $main  = Stores::profile('a');
+    $other = Stores::profile('a', null, 'other');
+    (new Fleetbase\ExtendedServiceRates\Admin\Settings(Database::company('a')))->save(['default_profile' => 'main']);
+    Stores::customer('a', $other);
+
+    $default = adminRefusal(fn () => adminProfiles()->archive('main', true));
+    $inUse   = adminRefusal(fn () => adminProfiles()->archive('other', true));
+
+    expect($default['status'])->toBe(422)
+        ->and($default['problems'][0]['key'])->toBe('extended-service-rates.store.profile-is-default')
+        ->and($inUse['problems'][0]['key'])->toBe('extended-service-rates.store.profile-in-use')
+        ->and($inUse['problems'][0]['params'])->toBe(['count' => 1])
+        ->and(array_column(adminProfiles()->list(), 'archived'))->toBe([false, false])
+        ->and($main->key)->toBe('main');
+});
+
+test('only the company\'s own profile can be archived', function () {
+    Stores::profile('b');
+
+    expect(adminRefusal(fn () => adminProfiles()->archive('main', true))['status'])->toBe(404)
+        ->and(adminProfiles('b')->show('main')['archived'])->toBeFalse();
+});

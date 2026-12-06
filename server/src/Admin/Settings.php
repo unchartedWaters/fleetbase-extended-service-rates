@@ -21,7 +21,7 @@ final class Settings
     public function show(): array
     {
         $query = Profile::ofCompany($this->company);
-        $query->getQuery()->orderBy('name')->orderBy('key');
+        $query->getQuery()->whereNull('archived_at')->orderBy('name')->orderBy('key');
         $profiles = Profile::listOf($query);
         $default  = StoredSettings::defaultProfile($this->company);
 
@@ -53,8 +53,12 @@ final class Settings
             if ($key === null) {
                 $default = null;
             } elseif (is_string($key)) {
-                $default = (Profile::firstOf(Profile::ofCompany($this->company)->where('key', $key))
-                    ?? throw AdminRefused::invalid('default-profile-unknown', [], 'default_profile'))->uuid;
+                $chosen  = Profile::firstOf(Profile::ofCompany($this->company)->where('key', $key))
+                    ?? throw AdminRefused::invalid('default-profile-unknown', [], 'default_profile');
+                if ($chosen->archived_at !== null) {
+                    throw AdminRefused::invalid('default-profile-archived', [], 'default_profile');
+                }
+                $default = $chosen->uuid;
             } else {
                 throw AdminRefused::invalid('field-invalid', [], 'default_profile');
             }

@@ -71,6 +71,36 @@ final class Authorizer
     }
 
     /**
+     * Whether a user may do what only an administrator does, such as restoring a deleted profile: an
+     * administrator, or a user holding the extension's wildcard. A narrower permission, or a right to
+     * change Fleet-Ops Service Rates, is not enough.
+     *
+     * @param list<string> $held full permission names
+     */
+    public static function allowsAdministrator(?string $userType, array $held): bool
+    {
+        return $userType === 'admin' || ($userType === 'user' && in_array(self::SERVICE . ' *', $held, true));
+    }
+
+    /**
+     * Whether this request's user is an administrator in that sense.
+     */
+    public static function isAdministrator(Request $request): bool
+    {
+        $user = $request->user();
+        if ($user instanceof User === false) {
+            return false;
+        }
+        $type = match (true) {
+            $user->isAdmin()                     => 'admin',
+            $user->isType(self::MANAGED_TYPES)   => 'managed',
+            default                              => 'user',
+        };
+
+        return self::allowsAdministrator($type, self::held($user));
+    }
+
+    /**
      * The response refusing this request, or null when its user may go on.
      */
     public static function refusal(Request $request, string ...$anyOf): ?JsonResponse

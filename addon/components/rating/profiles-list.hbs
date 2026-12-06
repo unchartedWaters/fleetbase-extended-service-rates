@@ -42,3 +42,16 @@
 {{else}}
     <p class="py-6 text-sm text-gray-600 dark:text-gray-300" data-test-empty>{{t "extended-service-rates.console.profiles.empty"}}</p>
 {{/if}}
+{{#if @removed.length}}
+    <details class="mt-4 text-sm" data-test-removed>
+        <summary class="cursor-pointer text-gray-600 dark:text-gray-300">{{t "extended-service-rates.console.profiles.removed" count=@removed.length}}</summary>
+        <ul class="mt-2">
+            {{#each @removed key="key" as |profile|}}
+                <li class="flex items-center justify-between border-t border-gray-200 py-2 dark:border-gray-700" data-test-removed-profile={{profile.key}}>
+                    <span>{{profile.name}} <span class="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400">{{profile.key}}</span></span>
+                    <Button @size="xs" @text={{t "extended-service-rates.console.profiles.restore"}} @onClick={{fn (optional @onRestore) profile.key}} data-test-restore />
+                </li>
+            {{/each}}
+        </ul>
+    </details>
+{{/if}}

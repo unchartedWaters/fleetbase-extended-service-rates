@@ -6,6 +6,7 @@ use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\DatedChange;
 use Fleetbase\ExtendedServiceRates\Models\Profile;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -53,6 +54,39 @@ final class VersionStore
             // A request that created the same key between the check above and the insert wins.
             throw StoreRefused::refuse('profile-exists', ['key' => $key], 'key');
         }
+    }
+
+    /**
+     * Archives a profile (or restores it): it leaves the pickers and can no longer be the default or a
+     * customer's profile, and keeps every version. The default profile and one with customers are
+     * refused, so no order is left without a profile. Done under the profile's lock, as a customer's
+     * save is, so one can't slip in between the check and the archive.
+     *
+     * @throws StoreRefused
+     */
+    public function archive(Profile $profile, bool $archived): Profile
+    {
+        $work = function () use ($profile, $archived): Profile {
+            $locked = $this->context->lock($profile);
+            if ($archived === ($locked->archived_at !== null)) {
+                return $locked;
+            }
+            if ($archived) {
+                if (Settings::defaultProfile($this->context->company)?->uuid === $locked->uuid) {
+                    throw StoreRefused::refuse('profile-is-default', [], 'profile');
+                }
+                $customers = Customer::ofCompany($this->context->company)->where('profile_uuid', $locked->uuid)->count();
+                if ($customers > 0) {
+                    throw StoreRefused::refuse('profile-in-use', ['count' => $customers], 'profile');
+                }
+            }
+            $locked->archived_at = $archived ? $this->context->now()->format('Y-m-d H:i:s') : null;
+            $locked->save();
+
+            return $locked;
+        };
+
+        return $this->context->transaction($work);
     }
 
     /**

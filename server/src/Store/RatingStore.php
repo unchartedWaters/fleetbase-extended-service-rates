@@ -40,6 +40,11 @@ final class RatingStore
         return (new VersionStore($this->context))->create($key, $name, $definition, $userUuid);
     }
 
+    public function archiveProfile(Profile $profile, bool $archived = true): Profile
+    {
+        return (new VersionStore($this->context))->archive($profile, $archived);
+    }
+
     public function renameProfile(Profile $profile, string $name): Profile
     {
         return (new VersionStore($this->context))->rename($profile, $name);

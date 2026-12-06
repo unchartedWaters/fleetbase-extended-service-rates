@@ -4,5 +4,5 @@
 <Layout::Section::Body @padded={{true}} class="overflow-y-auto h-full">
     <Rating::SetupChecklist @profiles={{@model.profiles}} @settings={{@model.settings}} />
     <Rating::SettingsPanel @settings={{@model.settings}} @onSave={{this.saveSettings}} />
-    <Rating::ProfilesList @profiles={{@model.profiles}} @defaultKey={{@model.settings.default_profile}} @onOpen={{this.open}} />
+    <Rating::ProfilesList @profiles={{@model.profiles}} @defaultKey={{@model.settings.default_profile}} @removed={{@model.removed}} @onRestore={{this.restore}} @onOpen={{this.open}} />
 </Layout::Section::Body>

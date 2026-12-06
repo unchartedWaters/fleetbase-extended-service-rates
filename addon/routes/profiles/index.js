@@ -7,6 +7,7 @@ export default class ProfilesIndexRoute extends Route {
     async model() {
         const [{ profiles }, settings] = await Promise.all([this.ratingApi.get('admin/profiles'), this.ratingApi.settings()]);
 
-        return { profiles, settings };
+        // A deleted profile is only archived: it is kept apart, and can be restored.
+        return { profiles: profiles.filter((profile) => !profile.archived), removed: profiles.filter((profile) => profile.archived), settings };
     }
 }
