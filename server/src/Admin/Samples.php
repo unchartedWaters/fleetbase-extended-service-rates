@@ -10,7 +10,7 @@ namespace Fleetbase\ExtendedServiceRates\Admin;
 final class Samples
 {
     /**
-     * @return list<array{key: string, name: string, description: string, definition: array<string, mixed>}>
+     * @return list<array{key: string, name: string, description: string, definition: array<mixed, mixed>}>
      */
     public static function all(): array
     {
