@@ -55,4 +55,30 @@ module('Integration | Component | rating/profiles-list', (hooks) => {
             assert.dom('[data-test-tax-notice]').doesNotIncludeText('show totals without tax');
         }
     });
+
+    test('deleted profiles are kept apart, and one can be restored', async function (assert) {
+        this.profiles = fixture('profiles').profiles;
+        this.removed = [{ ...this.profiles[0], key: 'old', name: 'Old rates', archived: true }];
+        this.restored = [];
+        this.restore = (key) => this.restored.push(key);
+
+        await render(hbs`<Rating::ProfilesList @profiles={{this.profiles}} @removed={{this.removed}} @onRestore={{this.restore}} />`);
+
+        assert.dom('[data-test-profile="old"]').doesNotExist();
+        assert.dom('[data-test-removed]').includesText('1');
+        assert.dom('[data-test-removed-profile="old"]').includesText('Old rates');
+
+        await click('[data-test-removed-profile="old"] [data-test-restore]');
+
+        assert.deepEqual(this.restored, ['old']);
+    });
+
+    test('nothing is said about deleted profiles when there are none', async function (assert) {
+        this.profiles = fixture('profiles').profiles;
+        this.none = [];
+
+        await render(hbs`<Rating::ProfilesList @profiles={{this.profiles}} @removed={{this.none}} />`);
+
+        assert.dom('[data-test-removed]').doesNotExist();
+    });
 });

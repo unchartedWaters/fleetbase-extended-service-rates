@@ -87,6 +87,34 @@ module('Unit | Route | console routes', (hooks) => {
         assert.strictEqual(model.settings.default_profile, 'main');
     });
 
+    test('deleted profiles are kept apart from the profiles page and the preview', async function (assert) {
+        const list = { profiles: [{ ...fixture('profiles').profiles[0] }, { ...fixture('profiles').profiles[0], key: 'old', archived: true }] };
+        api(this.owner, {
+            'admin/profiles': list,
+            'admin/profiles/main': fixture('profile'),
+            'admin/rate-lists': fixture('customers'),
+            'admin/settings': { default_profile: 'main', order_rating_enabled: false, profiles: [] },
+        });
+        this.owner.register('route:test-profiles', ProfilesIndexRoute);
+        this.owner.register('route:test-preview', PreviewRoute);
+
+        const page = await this.owner.lookup('route:test-profiles').model();
+        const preview = await this.owner.lookup('route:test-preview').model({});
+
+        assert.deepEqual(
+            page.profiles.map((profile) => profile.key),
+            ['main']
+        );
+        assert.deepEqual(
+            page.removed.map((profile) => profile.key),
+            ['old']
+        );
+        assert.deepEqual(
+            preview.profiles.map((profile) => profile.key),
+            ['main']
+        );
+    });
+
     test('a new profile starts with every section empty and its general fields blank', async function (assert) {
         api(this.owner, { 'admin/samples': { samples: [{ key: 'courier' }] } });
         this.owner.register('route:test-new-profile', NewProfileRoute);

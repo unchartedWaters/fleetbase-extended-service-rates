@@ -116,7 +116,10 @@ extended-service-rates:
     not-found: The record wasn't found.
     order-not-found: The order wasn't found.
     override-breaks-change: "These overrides would leave {customer}'s profile invalid from {date}, at {path}, once the profile's dated changes take effect."
+    profile-archived: "This profile is archived. Restore it first to put a customer on it."
     profile-exists: "A profile with the key {key} already exists."
+    profile-in-use: "{count, plural, one {# customer is} other {# customers are}} on this profile. Move them to another profile first."
+    profile-is-default: "This is the company's default profile, so it can't be archived. Choose another default first."
     row-billing-code-invalid: "The billing code in {column} must be written with letters, digits, _, - and ., up to 64 characters, starting with a letter or digit."
     row-billing-code-is-product: "The billing code in {column} is one of the profile's product or fee codes. Use a code of its own."
     row-key-changed: "The rate structure {table} has new key columns, so this row's key no longer matches."
@@ -141,6 +144,7 @@ extended-service-rates:
       unsupported-customer: The order's customer can't be priced.
   admin:
     default-profile-unknown: "Choose one of the company's profiles as the default."
+    default-profile-archived: "An archived profile can't be the default. Restore it first."
     order-rating-needs-default: "Choose a default profile before rating orders."
     conflict: "Another change was saved at the same moment, so this one wasn't. Reload and try again."
     change-not-allowed: "Only a subtotal fee's percentage or amount can be scheduled here, not {path}."
@@ -251,6 +255,9 @@ extended-service-rates:
       title: "Extended Service Rates: profiles"
       new: "New profile"
       empty: "No profiles yet. Create one to start rating orders."
+      removed: "{count, plural, one {# deleted profile} other {# deleted profiles}}"
+      restore: "Restore"
+      restored: "The profile is back in the lists."
       tax-notice-title: "Prices are before tax. How tax reaches invoices"
       tax-notice: "Prices here are before tax, unless the profile has tax lines of its own, so a Ledger invoice for a priced order starts without any other tax. When invoices sync both ways, QuickBooks is Primary and works out the tax (the QuickBooks plugin's defaults), the next QuickBooks sync copies the tax QuickBooks charges, the new total and the QuickBooks invoice number onto the Ledger invoice. Check that a Ledger invoice shows tax before sending a customer its public link, and don't set up a payment gateway in Ledger."
     profile:
@@ -270,6 +277,10 @@ extended-service-rates:
       edit: "Edit"
       preview: "Preview a quote"
       duplicate: "Duplicate"
+      delete: "Delete"
+      delete-confirm: "Delete {name}? It disappears from the lists. Its versions are kept, and an administrator can restore it."
+      delete-yes: "Yes, delete it"
+      deleted: "{name} was deleted."
       rename: "Rename"
       renamed: "Renamed to {name}."
       rename-label: "Profile name"

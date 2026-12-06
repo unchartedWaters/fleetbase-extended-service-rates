@@ -16,6 +16,13 @@ export default class ProfilesIndexController extends Controller {
         return this.hostRouter.refresh();
     }
 
+    @action async restore(key) {
+        await this.ratingApi.put(`admin/profiles/${this.ratingApi.segment(key)}/archived`, { archived: false });
+        this.notifications.success(this.intl.t('extended-service-rates.console.profiles.restored'));
+
+        return this.hostRouter.refresh();
+    }
+
     @action open(key) {
         return this.hostRouter.transitionTo(route('profiles.details'), key);
     }

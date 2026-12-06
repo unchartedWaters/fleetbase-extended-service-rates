@@ -32,7 +32,7 @@ class ProfileController extends ConsoleController
             return $refused;
         }
 
-        return $this->respond(fn () => ['profiles' => $this->profiles()->list()]);
+        return $this->respond(fn () => ['profiles' => $this->profiles()->list(Authorizer::isAdministrator($request))]);
     }
 
     public function show(Request $request, string $key): JsonResponse
@@ -72,6 +72,24 @@ class ProfileController extends ConsoleController
         }
 
         return $this->respond(fn () => $this->profiles()->rename($key, self::text($request, 'name')));
+    }
+
+    public function archive(Request $request, string $key): JsonResponse
+    {
+        $refused = Authorizer::refusal($request, Authorizer::PROFILES);
+        if ($refused !== null) {
+            return $refused;
+        }
+        $archived = $request->input('archived');
+        // Anyone who manages profiles may delete one; getting it back is for an administrator.
+        if ($archived === false && Authorizer::isAdministrator($request) === false) {
+            return new JsonResponse(['refused' => 'forbidden'], 403);
+        }
+
+        return $this->respond(fn () => $this->profiles()->archive(
+            $key,
+            is_bool($archived) ? $archived : throw AdminRefused::invalid('field-invalid', [], 'archived'),
+        ));
     }
 
     public function samples(Request $request): JsonResponse

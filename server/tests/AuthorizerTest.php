@@ -107,3 +107,14 @@ test('Fleet-Ops service rate permissions open the extension', function (
     'another fleet-ops resource'  => ['user', ['fleet-ops update order'], [Authorizer::PROFILES], false],
     'a customer is refused'       => ['customer', ['fleet-ops update service-rate'], [Authorizer::PROFILES], false],
 ]);
+
+test('only an administrator or the wildcard may do what is for administrators', function (?string $type, array $held, bool $allowed) {
+    expect(Authorizer::allowsAdministrator($type, $held))->toBe($allowed);
+})->with([
+    'no user'                 => [null, [], false],
+    'an administrator'        => ['admin', [], true],
+    'the wildcard'            => ['user', ['extended-service-rates *'], true],
+    'managing profiles'       => ['user', ['extended-service-rates manage rating-profile'], false],
+    'changing service rates'  => ['user', ['fleet-ops * service-rate'], false],
+    'a portal user'           => ['customer', ['extended-service-rates *'], false],
+]);

@@ -163,6 +163,7 @@ token, then:
 | `POST /extended-service-rates/int/v1/admin/profiles` | `key`, `name`, `definition` | saves a profile; the key is 1 to 64 lowercase letters, digits, `_` or `-`, starting with a letter or digit, and the name 1 to 255 characters |
 | `PUT /extended-service-rates/int/v1/admin/profiles/{key}` | `definition`, `built_on` (required: the version number the definition was built on), optional `accept_stale` | saves a new version; a definition equal to the current one saves nothing and returns the current version |
 | `PUT /extended-service-rates/int/v1/admin/profiles/{key}/name` | `name` | renames the profile (1 to 255 characters); its key never changes and no version is saved |
+| `PUT /extended-service-rates/int/v1/admin/profiles/{key}/archived` | `archived` (boolean) | archives the profile, or restores it with `false`: it leaves the pickers, can't be the default or a customer's profile, and keeps every version; refused for the default profile and for a profile with customers; restoring (`false`) is for an administrator or a user with `extended-service-rates *`, and `GET admin/profiles` lists deleted profiles (`archived`: true) only for them |
 | `PUT /extended-service-rates/int/v1/admin/customers/{customer}` | `profile`, optional `overrides`, optional `accept_large_change` | puts a Fleet-Ops customer (the contact's uuid) on the profile with those overrides; leave `overrides` out to keep the stored ones, send `{}` to clear them; refuses a money or percent override ten times away from the global value unless `accept_large_change` is true |
 | `POST /extended-service-rates/int/v1/admin/rate-lists/{uuid}/import` | `rate_list`, `table`, `filename`, `content` (the file's bytes, base64), `replace`, optional `token` | saves a rate structure's rows on the customer's rate list, creating the rate list; `{uuid}` is the `uuid` the customer request returned; with `replace` and a `token` (the table's value in the rate list's `tokens`) it is refused with 409 `rows-changed` if the rows changed since, and without one it replaces unchecked |
 
@@ -204,7 +205,7 @@ means `manage rating-profile` or `manage rate-list`.
 | `GET admin/order-form-options` | `see extension` |
 | `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
 | `GET admin/orders/{order}/manual-charges`, `GET admin/orders/{order}/rating` | either, or `manage manual-charge` |
-| `POST admin/profiles`, `PUT admin/profiles/{key}`, `PUT admin/profiles/{key}/name`, `GET admin/samples`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}`, `GET` and `PUT admin/settings`, `POST admin/orders/{order}/rating` (retry) | `manage rating-profile` |
+| `POST admin/profiles`, `PUT admin/profiles/{key}`, `PUT admin/profiles/{key}/name`, `PUT admin/profiles/{key}/archived`, `GET admin/samples`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}`, `GET` and `PUT admin/settings`, `POST admin/orders/{order}/rating` (retry) | `manage rating-profile` |
 | `GET admin/contacts`, `PUT admin/customers/{customer}`, `PUT admin/rate-lists/{uuid}/rows`, `POST admin/rate-lists/{uuid}/import` | `manage rate-list` |
 | `POST admin/orders/{order}/manual-charges`, `DELETE admin/manual-charges/{uuid}` | `manage manual-charge` |
 

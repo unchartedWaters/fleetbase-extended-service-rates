@@ -1080,6 +1080,7 @@ export default {
                 "currency": "USD",
                 "distance_unit": "km",
                 "current_version": 2,
+                "archived": false,
                 "saved_at": "2026-11-02T12:00:00+00:00",
                 "saved_by": {
                     "uuid": "00000000-0000-4000-8000-000000000001",
@@ -1095,6 +1096,7 @@ export default {
         "currency": "USD",
         "distance_unit": "km",
         "current_version": 2,
+        "archived": false,
         "version": {
             "number": 2,
             "saved_at": "2026-11-02T12:00:00+00:00",

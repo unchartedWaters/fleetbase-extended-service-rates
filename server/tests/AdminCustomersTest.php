@@ -293,3 +293,10 @@ test('another company\'s customers are never found, and an unknown profile is re
     expect(array_column(adminCustomers('b')->find('main', ''), 'name'))->toBe(['Customer b 1', 'Customer b 2']);
     expect(fn () => adminCustomers()->find('missing', ''))->toThrow(AdminRefused::class);
 });
+
+test('a customer cannot be put on an archived profile', function () {
+    $profile = Stores::profile('a');
+    Stores::for('a')->archiveProfile($profile, true);
+
+    expect(Stores::refusal(fn () => Stores::for('a')->saveCustomer(Database::customer('a'), $profile)))->toBe(['profile-archived']);
+});
