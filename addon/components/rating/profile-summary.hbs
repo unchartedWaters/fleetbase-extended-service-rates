@@ -1,0 +1,32 @@
+<div class="space-y-4" data-test-profile-summary>
+    <p class="text-sm text-gray-700 dark:text-gray-200" data-test-summary-general>
+        {{t "extended-service-rates.console.summary.general" currency=@definition.currency unit=@definition.distance_unit zone=@definition.scheduling_timezone}}
+    </p>
+    <div class="grid gap-3 lg:grid-cols-2">
+        {{#each this.sections key="key" as |group|}}
+            <section class="rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-800" data-test-summary-section={{group.key}}>
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
+                    {{t (concat "extended-service-rates.console.group." group.key)}}
+                    <span class="ml-1 text-xs font-normal text-gray-500 dark:text-gray-400" data-test-summary-count>{{group.count}}</span>
+                </h3>
+                {{#if group.items.length}}
+                    <ul class="mt-1 text-sm text-gray-700 dark:text-gray-200">
+                        {{#each group.items key="id" as |item|}}
+                            <li data-test-summary-item>
+                                {{item.name}}
+                                {{#if item.variant}}<span class="ml-1 text-xs text-gray-500 dark:text-gray-400">{{item.variant}}</span>{{/if}}
+                                {{#if item.off}}<span class="ml-1 text-xs font-semibold text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.summary.off"}}</span>{{/if}}
+                            </li>
+                        {{/each}}
+                    </ul>
+                {{else}}
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.summary.none"}}</p>
+                {{/if}}
+            </section>
+        {{/each}}
+    </div>
+    <Button @size="sm" @text={{t (if this.all "extended-service-rates.console.summary.hide-all" "extended-service-rates.console.summary.show-all")}} @onClick={{this.toggle}} data-test-show-all />
+    {{#if this.all}}
+        {{yield}}
+    {{/if}}
+</div>

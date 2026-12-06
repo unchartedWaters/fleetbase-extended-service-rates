@@ -201,3 +201,24 @@ test('a stale row is named by its rate list and key', function () {
     expect($body['refused'])->toBe('stale')
         ->and($body['stale'][0])->toMatchArray(['kind' => 'row', 'label' => 'Customer a 1 · North · R1']);
 });
+
+test('a profile is renamed without changing its key, versions or customers', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile);
+
+    $renamed = adminProfiles()->rename('main', 'Main courier');
+
+    expect($renamed)->toMatchArray(['key' => 'main', 'name' => 'Main courier', 'current_version' => 1])
+        ->and(adminProfiles()->list()[0])->toMatchArray(['name' => 'Main courier', 'customers' => 1]);
+});
+
+test('a rename needs a name that fits, and only the company\'s own profile can be renamed', function () {
+    Stores::profile('a');
+    Stores::profile('b');
+
+    expect(adminRefusal(fn () => adminProfiles()->rename('main', '   ')))->toMatchArray(['status' => 422])
+        ->and(adminRefusal(fn () => adminProfiles()->rename('main', str_repeat('x', 256)))['status'])->toBe(422)
+        ->and(adminProfiles()->show('main')['name'])->toBe('Main')
+        ->and(adminRefusal(fn () => adminProfiles()->rename('missing', 'X'))['status'])->toBe(404)
+        ->and(adminProfiles('b')->show('main')['name'])->toBe('Main');
+});

@@ -116,6 +116,20 @@ final class Profiles
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function rename(string $key, string $name): array
+    {
+        try {
+            $this->store->renameProfile($this->profile($key), $name);
+        } catch (StoreRefused $refused) {
+            throw AdminRefused::fromStore($refused);
+        }
+
+        return $this->show($key);
+    }
+
+    /**
      * Saves a new version. $builtOn is the version the editor opened; null replaces whatever is
      * newest. $acceptStale lists the stale entries the person was shown and accepted.
      *

@@ -10,9 +10,9 @@
     {{/if}}
     {{#if this.searched}}
         {{#if this.results.length}}
-            <ul class="mt-3 divide-y divide-gray-200 text-sm dark:divide-gray-700">
+            <ul class="mt-3 text-sm">
                 {{#each this.results key="uuid" as |customer|}}
-                    <li class="flex items-center justify-between py-2" data-test-add-result={{customer.uuid}}>
+                    <li class="flex items-center justify-between border-t border-gray-200 py-2 dark:border-gray-700" data-test-add-result={{customer.uuid}}>
                         <span>
                             <span class="font-semibold">{{or customer.name (t "extended-service-rates.console.unknown-person")}}</span>
                             <span class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{customer.note}}</span>

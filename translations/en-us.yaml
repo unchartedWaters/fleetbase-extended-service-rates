@@ -222,6 +222,15 @@ extended-service-rates:
       preview-help: "Price a sample order without saving it."
     header:
       description: "Price orders from profiles: rate lists, overrides, fees and dated changes."
+    sample:
+      label: "Start from"
+      blank: "A blank profile"
+    summary:
+      general: "{currency} · distances in {unit} · times in {zone}"
+      none: "None yet."
+      off: "Off"
+      show-all: "Show every field"
+      hide-all: "Hide the fields"
     customer-add:
       title: "Give a customer its own rates"
       help: "A customer uses the default profile unless you add it here. Once added, it can have its own values and rate lists."
@@ -261,6 +270,11 @@ extended-service-rates:
       edit: "Edit"
       preview: "Preview a quote"
       duplicate: "Duplicate"
+      rename: "Rename"
+      renamed: "Renamed to {name}."
+      rename-label: "Profile name"
+      rename-save: "Save name"
+      rename-help: "Only the name changes. The code stays the same, so links and loaders keep working."
       copy-name: "Copy of {name}"
       viewing: "Version {number} of {current}"
       viewing-old: "You are viewing version {number}. The current version is {current}."
@@ -505,6 +519,8 @@ extended-service-rates:
       rate_structures: "Rate structures"
       service_rates: "Rate methods"
       fees: "Fees"
+      subtotal_fees: "Subtotal fees"
+      manual_charges: "Manual charges"
       holiday_lists: "Holiday lists"
     variant:
       boolean: "Yes or no"

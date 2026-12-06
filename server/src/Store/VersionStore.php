@@ -56,6 +56,20 @@ final class VersionStore
     }
 
     /**
+     * Renames a profile. Its key, which URLs and loaders use, never changes.
+     *
+     * @throws StoreRefused
+     */
+    public function rename(Profile $profile, string $name): Profile
+    {
+        self::checkIdentity($profile->key, $name);
+        $profile->name = $name;
+        $profile->save();
+
+        return $profile;
+    }
+
+    /**
      * The key is how a profile is opened (a URL segment) and MySQL compares text without case, so
      * it is lowercase and short; the name fits its column.
      *

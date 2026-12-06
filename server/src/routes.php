@@ -20,6 +20,8 @@ Route::prefix('extended-service-rates/int/v1')
         $router->post('admin/profiles', 'ProfileController@store');
         $router->get('admin/profiles/{key}', 'ProfileController@show');
         $router->put('admin/profiles/{key}', 'ProfileController@update');
+        $router->put('admin/profiles/{key}/name', 'ProfileController@rename');
+        $router->get('admin/samples', 'ProfileController@samples');
         $router->put('admin/customers/{customer}', 'CustomerController@save');
         $router->get('admin/contacts', 'CustomerController@contacts');
         $router->get('admin/rate-lists', 'CustomerController@index');

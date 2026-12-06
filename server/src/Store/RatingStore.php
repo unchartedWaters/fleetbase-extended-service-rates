@@ -40,6 +40,11 @@ final class RatingStore
         return (new VersionStore($this->context))->create($key, $name, $definition, $userUuid);
     }
 
+    public function renameProfile(Profile $profile, string $name): Profile
+    {
+        return (new VersionStore($this->context))->rename($profile, $name);
+    }
+
     /**
      * Saves a new version. It is refused when it was built on an older version, changes a unit that
      * stored values depend on, or leaves stored entries that no longer fit, unless $acceptStale:

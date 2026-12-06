@@ -1,0 +1,15 @@
+<div class="mb-3" data-test-profile-rename>
+    {{#if this.open}}
+        <div class="flex flex-wrap items-center gap-2">
+            <input type="text" class="form-input form-input-sm w-72" value={{this.name}} maxlength="255" aria-label={{t "extended-service-rates.console.profile.rename-label"}} data-test-rename-input {{on "input" this.type}} />
+            <Button @size="sm" @type="primary" @text={{t "extended-service-rates.console.profile.rename-save"}} @isLoading={{this.saving}} @disabled={{this.cannotSave}} @onClick={{this.save}} data-test-rename-save />
+            <Button @size="sm" @text={{t "extended-service-rates.console.cancel"}} @onClick={{this.cancel}} data-test-rename-cancel />
+        </div>
+        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{t "extended-service-rates.console.profile.rename-help"}}</p>
+        {{#if this.failureText}}
+            <p class="mt-1 text-sm text-red-700 dark:text-red-300" role="alert" data-test-rename-failure>{{this.failureText}}</p>
+        {{/if}}
+    {{else}}
+        <Button @size="xs" @icon="pencil" @text={{t "extended-service-rates.console.profile.rename"}} @onClick={{this.begin}} data-test-rename />
+    {{/if}}
+</div>

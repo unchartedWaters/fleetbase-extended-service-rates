@@ -12,9 +12,14 @@ export default class NewProfileRoute extends Route {
     queryParams = { from: { refreshModel: true } };
 
     async model({ from } = {}) {
-        const [form, source] = await Promise.all([this.ratingApi.form(), from ? this.ratingApi.get(`admin/profiles/${this.ratingApi.segment(from)}`) : null]);
+        const [form, source, samples] = await Promise.all([
+            this.ratingApi.form(),
+            from ? this.ratingApi.get(`admin/profiles/${this.ratingApi.segment(from)}`) : null,
+            // A copy starts from its source, so it offers no samples.
+            from ? { samples: [] } : this.ratingApi.get('admin/samples'),
+        ]);
         if (source) {
-            return { form, definition: source.version.definition, startName: this.intl.t('extended-service-rates.console.profile.copy-name', { name: source.name }) };
+            return { form, samples: [], definition: source.version.definition, startName: this.intl.t('extended-service-rates.console.profile.copy-name', { name: source.name }) };
         }
         // km is the default for a new profile only; a saved profile keeps the unit it was made with.
         const definition = { ...newItem(form, 'profile'), distance_unit: 'km' };
@@ -26,7 +31,7 @@ export default class NewProfileRoute extends Route {
             }
         }
 
-        return { form, definition };
+        return { form, definition, samples: samples.samples };
     }
 
     @action willTransition(transition) {

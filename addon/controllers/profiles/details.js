@@ -5,9 +5,19 @@ import { route } from '../../utils/route-names';
 
 export default class ProfilesDetailsController extends Controller {
     @service hostRouter;
+    @service ratingApi;
+    @service notifications;
+    @service intl;
 
     @action edit() {
         return this.hostRouter.transitionTo(route('profiles.edit'), this.model.key);
+    }
+
+    @action async rename(name) {
+        await this.ratingApi.put(`admin/profiles/${this.ratingApi.segment(this.model.key)}/name`, { name });
+        this.notifications.success(this.intl.t('extended-service-rates.console.profile.renamed', { name }));
+
+        return this.hostRouter.refresh();
     }
 
     @action duplicate() {
