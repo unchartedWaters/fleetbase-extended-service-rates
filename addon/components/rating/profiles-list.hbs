@@ -8,7 +8,6 @@
             <thead>
                 <tr>
                     <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.profile.name"}}</th>
-                    <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.profile.key"}}</th>
                     <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.profile.currency"}}</th>
                     <th class="px-3 py-2 text-left">{{t "extended-service-rates.console.profile.distance-unit"}}</th>
                     <th class="px-3 py-2 text-right">{{t "extended-service-rates.console.profile.version"}}</th>
@@ -24,8 +23,8 @@
                             {{#if (eq profile.key @defaultKey)}}
                                 <span class="ml-2 rounded bg-blue-100 px-1.5 text-xs text-blue-900 dark:bg-blue-900 dark:text-blue-100" data-test-default-badge>{{t "extended-service-rates.settings.default-badge"}}</span>
                             {{/if}}
+                            <span class="block font-mono text-xs text-gray-500 dark:text-gray-400" data-test-key>{{profile.key}}</span>
                         </td>
-                        <td class="px-3 py-2 font-mono">{{profile.key}}</td>
                         <td class="px-3 py-2">{{profile.currency}}</td>
                         <td class="px-3 py-2">{{profile.distance_unit}}</td>
                         <td class="px-3 py-2 text-right" data-test-version>{{profile.current_version}}</td>
