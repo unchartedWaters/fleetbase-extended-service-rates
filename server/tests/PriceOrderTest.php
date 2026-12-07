@@ -146,6 +146,37 @@ test('an order bought explicitly with a built-in rate is skipped without rating'
         ->and(Capsule::table('service_quotes')->count())->toBe(0);
 });
 
+test('an order bought in the order form from an extended quote is recorded as priced from that quote', function () {
+    $priced = FleetOpsDoubles::priced();
+    $meta   = ['profile' => 'main', 'version' => 3, 'source' => ['default' => true], 'lines' => $priced['quote']['lines']];
+    $quote  = $this->sink->create($this->company, $priced['quote'], $meta, null);
+    $this->sink->purchase($this->company, $this->order, $quote, []);
+
+    $row = ($this->make)()->handle($this->company, $this->order);
+
+    expect($row->status)->toBe('priced')
+        ->and($row->quote_uuid)->toBe($quote)
+        ->and($row->profile_key)->toBe('main')
+        ->and($row->profile_version)->toBe(3)
+        ->and($row->source)->toBe(['default' => true])
+        ->and($this->pricer->calls)->toBe(0)
+        ->and(Capsule::table('service_quotes')->count())->toBe(1)
+        ->and(FleetOpsDoubles::ORDER::$purchases)->toHaveCount(1);
+});
+
+test('an order bought with a built-in quote or another company\'s extended quote stays skipped', function (string $company, string $meta) {
+    Capsule::table('service_quotes')->insert(['uuid' => 'q-x', 'company_uuid' => Database::company($company), 'meta' => $meta]);
+    Capsule::table('purchase_rates')->insert(['uuid' => 'rate-1', 'company_uuid' => $this->company, 'service_quote_uuid' => 'q-x']);
+    Capsule::table('orders')->update(['purchase_rate_uuid' => 'rate-1']);
+
+    $row = ($this->make)()->handle($this->company, $this->order);
+
+    expect($row->status)->toBe('skipped')->and($row->problem_key)->toBe('already-purchased');
+})->with([
+    'built-in'      => ['a', '{}'],
+    'other company' => ['b', '{"extended_service_rates":{"profile":"main","version":3}}'],
+]);
+
 test('a missing order records nothing', function () {
     $row = ($this->make)()->handle($this->company, 'nope');
 

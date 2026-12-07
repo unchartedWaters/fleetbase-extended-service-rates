@@ -62,6 +62,11 @@ final class FleetOpsDoubles
             $table->timestamp('deleted_at')->nullable();
             $table->timestamps();
         });
+        Schema::create('purchase_rates', static function (Blueprint $table): void {
+            $table->string('uuid', 191)->nullable();
+            $table->string('company_uuid', 191)->nullable();
+            $table->string('service_quote_uuid', 191)->nullable();
+        });
         Schema::create('service_quote_items', static function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid', 191)->nullable();
@@ -216,6 +221,9 @@ final class DoubleOrder extends DoubleModel
         }
         self::$purchases[] = [(string) $quote->uuid, $meta];
 
-        return $this->update(['purchase_rate_uuid' => 'rate-' . Str::random(4)]);
+        $rate = 'rate-' . Str::random(4);
+        $this->getConnection()->table('purchase_rates')->insert(['uuid' => $rate, 'company_uuid' => $this->company_uuid, 'service_quote_uuid' => $quote->uuid]);
+
+        return $this->update(['purchase_rate_uuid' => $rate]);
     }
 }

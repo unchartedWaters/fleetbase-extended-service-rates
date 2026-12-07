@@ -96,6 +96,26 @@ final class FleetOpsQuoteSink implements QuoteSink
         $quoteClass::query()->withoutGlobalScopes()->where('uuid', $quoteUuid)->update(['expired_at' => null]);
     }
 
+    public function boughtQuote(string $company, string $orderUuid): ?array
+    {
+        $connection = $this->model($this->orderClass)::query()->getConnection();
+        $rate       = $connection->table('orders')->where('uuid', $orderUuid)->where('company_uuid', $company)->value('purchase_rate_uuid');
+        $quote      = is_string($rate) && $rate !== '' ? $connection->table('purchase_rates')->where('uuid', $rate)->where('company_uuid', $company)->value('service_quote_uuid') : null;
+        $meta       = is_string($quote) ? $connection->table('service_quotes')->where('uuid', $quote)->where('company_uuid', $company)->value('meta') : null;
+        $ours       = is_string($meta) ? json_decode($meta, true) : null;
+        $ours       = is_array($ours) && is_array($ours['extended_service_rates'] ?? null) ? $ours['extended_service_rates'] : null;
+        if (!is_string($quote) || $ours === null) {
+            return null;
+        }
+
+        return [
+            'uuid'    => $quote,
+            'profile' => is_string($ours['profile'] ?? null) ? $ours['profile'] : null,
+            'version' => is_int($ours['version'] ?? null) ? $ours['version'] : null,
+            'source'  => is_array($ours['source'] ?? null) ? $ours['source'] : null,
+        ];
+    }
+
     public function exists(string $company, string $quoteUuid): bool
     {
         return $this->model($this->quoteClass)::query()->withoutGlobalScopes()

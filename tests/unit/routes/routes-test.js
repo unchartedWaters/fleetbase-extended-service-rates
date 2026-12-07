@@ -49,6 +49,25 @@ module('Unit | Route | console routes', (hooks) => {
         assert.strictEqual(model.customer, null);
     });
 
+    test('the preview opens on the default profile, not the first one by name', async function (assert) {
+        const profiles = { profiles: [{ ...fixture('profiles').profiles[0], key: 'aaa', name: 'AAA' }, ...fixture('profiles').profiles] };
+        const asked = api(this.owner, {
+            'admin/profiles': profiles,
+            'admin/settings': { default_profile: 'main' },
+            'admin/profiles/main': fixture('profile'),
+            'admin/rate-lists': fixture('customers'),
+        });
+        this.owner.register('route:test-preview', PreviewRoute);
+
+        const model = await this.owner.lookup('route:test-preview').model({ profile: null, customer: null });
+
+        assert.strictEqual(model.key, 'main');
+        assert.deepEqual(
+            asked.map(([path]) => path).filter((path) => path.startsWith('admin/profiles/')),
+            ['admin/profiles/main']
+        );
+    });
+
     test('a customer asked for beyond the first page is added to the choices', async function (assert) {
         const customer = { ...fixture('customer'), uuid: 'later', name: 'Later customer' };
         api(this.owner, {

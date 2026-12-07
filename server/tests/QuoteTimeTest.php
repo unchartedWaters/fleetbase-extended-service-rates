@@ -61,6 +61,11 @@ function quoteFakes(array $result): object
                 {
                 }
 
+                public function boughtQuote(string $company, string $orderUuid): ?array
+                {
+                    return null;
+                }
+
                 public function exists(string $company, string $quoteUuid): bool
                 {
                     return true;
@@ -183,6 +188,24 @@ test('the reader gives an entity its meta as attributes and turns a contact publ
     expect($subject->customerUuid)->toBe(Database::customer('a'))
         ->and($subject->customerIsContact)->toBeTrue()
         ->and($subject->entities[0]['attributes'])->toBe(['fragile' => true]);
+});
+
+test('the console quote request has no customer, so the order form panel sends it in the extension\'s meta', function () {
+    Database::fresh();
+    Database::seed();
+    $request = quoteRequest(['meta' => ['extended_service_rates' => ['service_rate' => 'distance', 'customer' => Database::customer('a')]]], Database::company('a'));
+
+    $subject = (new RequestReader())->read($request);
+
+    expect($subject->customerUuid)->toBe(Database::customer('a'))
+        ->and($subject->customerIsContact)->toBeTrue()
+        ->and($subject->inputs)->toBe(['service_rate' => 'distance']);
+});
+
+test('a customer on the request itself wins over the one in the meta', function () {
+    $request = quoteRequest(['customer' => 'c-1', 'meta' => ['extended_service_rates' => ['customer' => 'c-2']]]);
+
+    expect((new RequestReader())->read($request)->customerUuid)->toBe('c-1');
 });
 
 test('choosing the extended entry shows only that quote', function () {

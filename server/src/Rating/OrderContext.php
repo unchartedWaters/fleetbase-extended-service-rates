@@ -115,6 +115,10 @@ final class OrderContext
         foreach ($entities as $index => $input) {
             $label  = trim($input->label ?? '') === '' ? (string) ($index + 1) : (string) $input->label;
             $key    = $input->type ?? R::text($this->profile['default_entity_type']);
+            // Fleet-Ops' item types start at its own placeholder "entity", which no profile names: it means no type chosen.
+            if ($key === 'entity' && isset($types[$key]) === false) {
+                $key = R::text($this->profile['default_entity_type']);
+            }
             if (isset($types[$key]) === false) {
                 throw $this->fail('unknown-entity-type', ['entity' => $label, 'type' => $key]);
             }

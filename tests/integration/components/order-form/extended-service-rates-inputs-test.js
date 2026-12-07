@@ -73,7 +73,30 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         await fillIn('[data-test-esr-row]', 'row-1');
         await fillIn('input[data-test-esr-attribute="pallets"]', '3');
 
-        assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'exp', row: 'row-1', attributes: { pallets: 3 } });
+        assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'exp', row: 'row-1', attributes: { pallets: 3 }, customer: 'c1' });
+    });
+
+    test('the customer goes with the meta, because the quote request carries none of its own', async function (assert) {
+        this.order = { meta: {}, customer: { uuid: 'c9' } };
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+
+        assert.strictEqual(this.order.meta.extended_service_rates.customer, 'c9');
+
+        this.order = { meta: {} };
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+
+        assert.false('customer' in this.order.meta.extended_service_rates, 'no customer chosen yet');
+    });
+
+    test('shows nothing when there is nothing to choose, and still sends the only rate method', async function (assert) {
+        this.options = { enabled: true, service_rates: [{ key: 'std', name: 'Standard' }], rows: [], attributes: [] };
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-inputs]').doesNotExist();
+        assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'std', row: null, attributes: {}, customer: 'c1' });
     });
 
     test('has a heading and a plain name for the row picker', async function (assert) {
@@ -150,7 +173,7 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
 
         assert.dom('[data-test-esr-service-rate]').doesNotExist();
         assert.dom('[data-test-esr-row]').doesNotExist();
-        assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'std', row: null, attributes: {} });
+        assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'std', row: null, attributes: {}, customer: 'c1' });
     });
 
     test('clears the meta when the panel becomes disabled', async function (assert) {

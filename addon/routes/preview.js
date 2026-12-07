@@ -1,7 +1,7 @@
 import Route from '@ember/routing/route';
 import { inject as service } from '@ember/service';
 
-// The quote preview for one profile (?profile, the first one by default), with its customers to
+// The quote preview for one profile (?profile, the company default by default), with its customers to
 // choose from: the first page of them, and the one asked for (?customer) when it is further on.
 // Others are found by searching.
 export default class PreviewRoute extends Route {
@@ -10,8 +10,10 @@ export default class PreviewRoute extends Route {
     queryParams = { profile: { refreshModel: true }, customer: { refreshModel: true } };
 
     async model({ profile, customer }) {
-        const profiles = (await this.ratingApi.get('admin/profiles')).profiles.filter((profile) => !profile.archived);
-        const key = profiles.some((item) => item.key === profile) ? profile : profiles[0]?.key;
+        const [{ profiles: all }, settings] = await Promise.all([this.ratingApi.get('admin/profiles'), this.ratingApi.settings().catch(() => null)]);
+        const profiles = all.filter((profile) => !profile.archived);
+        const fallback = profiles.find((item) => item.key === settings?.default_profile) ?? profiles[0];
+        const key = profiles.some((item) => item.key === profile) ? profile : fallback?.key;
         if (!key) {
             return { profiles, key: null };
         }

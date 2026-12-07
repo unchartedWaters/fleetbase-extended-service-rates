@@ -37,6 +37,14 @@ final class RequestReader
         $distance    = $request->input('distance');
         $scheduledAt = $request->input('scheduled_at');
         $inputs      = $request->input('meta.extended_service_rates', $request->input('order.meta.extended_service_rates'));
+        // The console's quote request names no customer, so the order form panel sends it with its inputs.
+        if ($customerUuid === null && is_array($inputs) && is_string($inputs['customer'] ?? null) && $inputs['customer'] !== '') {
+            $customerUuid = $inputs['customer'];
+            $isContact    = true;
+        }
+        if (is_array($inputs)) {
+            unset($inputs['customer']);
+        }
 
         return new RatingSubject(
             company: $company,

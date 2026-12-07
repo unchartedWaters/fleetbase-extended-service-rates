@@ -312,6 +312,12 @@ test('an entity without a type is priced as the default type', function () {
     expect(Orders::lines($quote))->toBe([['TIERED', 'Tiered delivery', 1, 2700, 2700]]);
 });
 
+test('Fleet-Ops\' generic item type "entity" is priced as the default type unless the profile defines it', function () {
+    $quote = Orders::price(['profile' => $this->profile, 'entities' => [Orders::entity(5, 'entity')]]);
+
+    expect(Orders::lines($quote))->toBe([['TIERED', 'Tiered delivery', 1, 2700, 2700]]);
+});
+
 test('more than 1000 entities stops rating', function () {
     Orders::price(['profile' => $this->profile, 'entities' => array_fill(0, 1001, Orders::entity(5))]);
 })->throws(RatingFailed::class, 'extended-service-rates.rating.too-many-entities');
