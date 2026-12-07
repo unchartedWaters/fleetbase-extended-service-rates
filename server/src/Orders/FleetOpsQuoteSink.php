@@ -114,7 +114,7 @@ final class FleetOpsQuoteSink implements QuoteSink
             'uuid'    => $quote,
             'profile' => is_string($ours['profile'] ?? null) ? $ours['profile'] : null,
             'version' => is_int($ours['version'] ?? null) ? $ours['version'] : null,
-            'source'  => is_array($ours['source'] ?? null) ? $ours['source'] : null,
+            'source'  => is_array($ours['source'] ?? null) ? array_filter($ours['source'], 'is_string', ARRAY_FILTER_USE_KEY) : null,
         ];
     }
 
