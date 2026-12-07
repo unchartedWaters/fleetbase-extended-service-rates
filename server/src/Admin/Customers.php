@@ -149,8 +149,8 @@ final class Customers
             // Only a record puts a customer on the default profile for good; one with no record yet can be added to it.
             $at   = match (true) {
                 $on === $profile->uuid || ($on === null && $onDefault && array_key_exists($uuid, $profiles))  => 'here',
-                $on === null                                            => 'default',
-                default                                                 => 'other',
+                $on === null                                                                                  => 'default',
+                default                                                                                       => 'other',
             };
             $list[] = [
                 'uuid'    => (string) $uuid,
