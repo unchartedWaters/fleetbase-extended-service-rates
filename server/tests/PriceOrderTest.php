@@ -151,6 +151,7 @@ test('an order bought in the order form from an extended quote is recorded as pr
     $meta   = ['profile' => 'main', 'version' => 3, 'source' => ['default' => true], 'lines' => $priced['quote']['lines']];
     $quote  = $this->sink->create($this->company, $priced['quote'], $meta, null);
     $this->sink->purchase($this->company, $this->order, $quote, []);
+    Capsule::table('service_quotes')->update(['expired_at' => '2999-01-01 00:00:00']);
 
     $row = ($this->make)()->handle($this->company, $this->order);
 
@@ -160,6 +161,7 @@ test('an order bought in the order form from an extended quote is recorded as pr
         ->and($row->profile_version)->toBe(3)
         ->and($row->source)->toBe(['default' => true])
         ->and($this->pricer->calls)->toBe(0)
+        ->and(Capsule::table('service_quotes')->value('expired_at'))->toBeNull()
         ->and(Capsule::table('service_quotes')->count())->toBe(1)
         ->and(FleetOpsDoubles::ORDER::$purchases)->toHaveCount(1);
 });

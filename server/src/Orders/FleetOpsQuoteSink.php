@@ -96,7 +96,7 @@ final class FleetOpsQuoteSink implements QuoteSink
         $quoteClass::query()->withoutGlobalScopes()->where('uuid', $quoteUuid)->update(['expired_at' => null]);
     }
 
-    public function boughtQuote(string $company, string $orderUuid): ?array
+    public function adoptBoughtQuote(string $company, string $orderUuid): ?array
     {
         $connection = $this->model($this->orderClass)::query()->getConnection();
         $rate       = $connection->table('orders')->where('uuid', $orderUuid)->where('company_uuid', $company)->value('purchase_rate_uuid');
@@ -107,6 +107,8 @@ final class FleetOpsQuoteSink implements QuoteSink
         if (!is_string($quote) || $ours === null) {
             return null;
         }
+        // Fleet-Ops bought it, not purchase(): keep the quote past the ExpiryScope as purchase() does
+        $connection->table('service_quotes')->where('uuid', $quote)->update(['expired_at' => null]);
 
         return [
             'uuid'    => $quote,

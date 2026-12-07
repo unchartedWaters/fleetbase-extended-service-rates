@@ -61,7 +61,7 @@ function quoteFakes(array $result): object
                 {
                 }
 
-                public function boughtQuote(string $company, string $orderUuid): ?array
+                public function adoptBoughtQuote(string $company, string $orderUuid): ?array
                 {
                     return null;
                 }

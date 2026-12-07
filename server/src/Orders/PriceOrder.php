@@ -144,7 +144,7 @@ final class PriceOrder
      */
     private function purchased(string $company, string $orderUuid): OrderRating
     {
-        $bought = $this->sink->boughtQuote($company, $orderUuid);
+        $bought = $this->sink->adoptBoughtQuote($company, $orderUuid);
         if ($bought === null) {
             return $this->record($company, $orderUuid, OrderRating::SKIPPED, ['problem_key' => 'already-purchased']);
         }

@@ -26,11 +26,11 @@ interface QuoteSink
 
     /**
      * The extended quote the order bought on its own (in the order form), or null when it bought
-     * nothing or a built-in quote: its uuid and the profile, version and source it was priced from.
+     * nothing or a built-in quote (and clears the quote's expiry, as purchase() does): its uuid and the profile, version and source it was priced from.
      *
      * @return array{uuid: string, profile: string|null, version: int|null, source: array<string, mixed>|null}|null
      */
-    public function boughtQuote(string $company, string $orderUuid): ?array;
+    public function adoptBoughtQuote(string $company, string $orderUuid): ?array;
 
     /** True when the quote exists and belongs to the company. */
     public function exists(string $company, string $quoteUuid): bool;
