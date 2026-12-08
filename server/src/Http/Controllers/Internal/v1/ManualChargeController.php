@@ -3,6 +3,7 @@
 namespace Fleetbase\ExtendedServiceRates\Http\Controllers\Internal\v1;
 
 use Fleetbase\ExtendedServiceRates\Admin\Charges;
+use Fleetbase\ExtendedServiceRates\Invoices\LedgerInvoices;
 use Fleetbase\ExtendedServiceRates\Support\Authorizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,6 @@ class ManualChargeController extends ConsoleController
 
     private function charges(): Charges
     {
-        return new Charges($this->company());
+        return new Charges($this->company(), null, LedgerInvoices::make());
     }
 }

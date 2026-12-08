@@ -6,8 +6,10 @@ use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
 use Fleetbase\ExtendedServiceRates\Admin\Preview;
 use Fleetbase\ExtendedServiceRates\Admin\PreviewInput;
 use Fleetbase\ExtendedServiceRates\Admin\ProfileState;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**
@@ -64,7 +66,7 @@ final class OrderPricer implements QuotePricer
                 'pickup_at'       => $pickup->format(\DATE_ATOM),
                 'distance_meters' => $subject->distanceMeters,
                 'entities'        => $subject->entities,
-            ]));
+            ]), self::stored($company, $subject->orderUuid));
         } catch (AdminRefused $refused) {
             $problems = $refused->body['problems'] ?? null;
             $first    = is_array($problems) && is_array($problems[0] ?? null) ? $problems[0] : [];
@@ -98,6 +100,25 @@ final class OrderPricer implements QuotePricer
                 'pickup'   => $subject->scheduledAt !== null ? 'scheduled_at' : 'created_at',
             ],
         ];
+    }
+
+    /**
+     * The charges on the order that aren't removed, in the order they were added, billed as stored.
+     *
+     * @return list<ManualChargeInput>
+     */
+    private static function stored(string $company, ?string $orderUuid): array
+    {
+        if ($orderUuid === null) {
+            return [];
+        }
+        $query = ManualCharge::ofCompany($company)->where('order_uuid', $orderUuid);
+        $query->getQuery()->whereNull('removed_at')->orderBy('added_at')->orderBy('uuid');
+
+        return array_map(
+            static fn (ManualCharge $charge): ManualChargeInput => ManualChargeInput::added($charge->charge_key, $charge->product, $charge->line_name, $charge->amount),
+            ManualCharge::listOf($query),
+        );
     }
 
     /** @return array<string, mixed> */

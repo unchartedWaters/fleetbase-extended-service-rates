@@ -228,6 +228,17 @@ contact. An order placed by a vendor, or by a customer not set up for rating,
 takes no charge (422 `order-not-priced`), and an order takes at most 20 charges that are not removed. A `DELETE` removes a charge,
 once; it stays in the list. A charge is never edited.
 
+A charge counts in the order's price only when it is on the order when the order is priced, which
+is never so for an order already priced: a priced order is bought at once and has its invoice. A
+charge added to such an order goes onto its Ledger invoice as a line of its own, on the order's
+newest invoice while that is open (`draft`, `sent`, `viewed`, `overdue`), or on a new invoice when
+it is `paid`, `void`, `cancelled` or `refunded`, so a settled invoice never changes. The line
+carries no tax, and the charge
+isn't added to the order's price, so a percentage fee never counts it. The charge keeps the
+invoice's uuid (`invoice_uuid`), and a charge on an invoice can't be removed here (422
+`charge-billed`): correct the invoice in Ledger. An order with no invoice, or no Ledger, keeps the
+charge unbilled, and it is billed in the price if the order is priced later.
+
 Each save of a profile makes a new version, numbered from 1, and a saved version
 is never changed. A save that names a `built_on` older than the current version
 is refused with `version-outdated`. Every record belongs to one company: a

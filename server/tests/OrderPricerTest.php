@@ -1,8 +1,10 @@
 <?php
 
 use Fleetbase\ExtendedServiceRates\Models\Customer;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Orders\OrderPricer;
+use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
@@ -154,4 +156,35 @@ test('another company\'s settings and profile are never used', function () {
 
     expect(pricer()->price(Subjects::subject('a')))->toBe(['status' => 'skipped', 'reason' => 'no-profile'])
         ->and(Settings::query()->count())->toBe(2);
+});
+
+function storedCharge(string $company = 'a', string $order = '', array $fields = []): ManualCharge
+{
+    return Stores::for($company)->addManualCharge($order === '' ? Database::order($company) : $order, Stores::profileOf($company)->currentVersion(), $fields + [
+        'charge_key' => 'hourly',
+        'product'    => 'HOURLY',
+        'quantity'   => '1.75',
+        'amount'     => 7350,
+        'line_name'  => 'Hourly charge (1.75 h)',
+    ], null);
+}
+
+test('the charges stored on an order are billed with its price, but not removed ones or another company\'s', function () {
+    Subjects::settings('a', Stores::profile('a')->uuid);
+    storedCharge();
+    $removed = storedCharge('a', '', ['line_name' => 'Gone']);
+    Stores::for('a')->removeManualCharge($removed, null);
+    Stores::profile('b');
+    storedCharge('b', '', ['line_name' => 'Elsewhere']);
+
+    $result = pricer()->price(Subjects::subject('a', ['orderUuid' => Database::order('a')]));
+
+    $expected = Orders::price(['service_rate' => 'distance', 'distance_meters' => 5000, 'row' => null, 'manual' => [
+        ManualChargeInput::added('hourly', 'HOURLY', 'Hourly charge (1.75 h)', 7350),
+    ]]);
+    expect($result['status'])->toBe('priced')
+        ->and($result['quote']['total'])->toBe($expected->total())
+        ->and(array_column($result['quote']['lines'], 'name'))->toContain('Hourly charge (1.75 h)')
+        ->and(array_column($result['quote']['lines'], 'name'))->not->toContain('Gone')
+        ->and(array_column($result['quote']['lines'], 'name'))->not->toContain('Elsewhere');
 });

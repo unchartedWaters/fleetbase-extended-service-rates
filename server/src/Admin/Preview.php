@@ -60,6 +60,9 @@ final class Preview
     /**
      * The shared body of rating: the profile's current version, the customer's overrides (if any)
      * and the live dated changes that still fit. Preview and the order pricer both come here.
+     * $stored are the charges already on the order, billed as stored.
+     *
+     * @param list<\Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput> $stored
      *
      * @return array{
      *     quote: array<string, mixed>|null,
@@ -68,7 +71,7 @@ final class Preview
      *     skipped_changes: list<array{path: string, effective_from: string}>
      * }
      */
-    public function priceFor(Profile $profile, ?Customer $customer, PreviewInput $order): array
+    public function priceFor(Profile $profile, ?Customer $customer, PreviewInput $order, array $stored = []): array
     {
         $state    = new ProfileState($this->context, $profile);
         $changes  = [];
@@ -100,7 +103,7 @@ final class Preview
             attributes: $order->attributes(),
             row: $row,
             distanceMeters: $order->distanceMeters(),
-            manualCharges: $order->manualCharges(),
+            manualCharges: [...$order->manualCharges(), ...$stored],
             overrides: $customer->overrides ?? [],
             datedChanges: $changes,
             labels: $labels,
