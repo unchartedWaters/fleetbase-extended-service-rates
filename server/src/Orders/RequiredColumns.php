@@ -16,7 +16,7 @@ final class RequiredColumns
         'entities'             => ['id', 'payload_uuid', 'type', 'weight', 'weight_unit', 'length', 'width', 'height', 'dimensions_unit', 'meta', 'deleted_at'],
         'contacts'             => ['uuid', 'public_id', 'company_uuid', 'type', 'name', 'deleted_at'],
         'users'                => ['uuid', 'name'],
-        'purchase_rates'       => ['id', 'company_uuid', 'payload_uuid', 'service_quote_uuid', 'created_at', 'deleted_at'],
+        'purchase_rates'       => ['id', 'uuid', 'company_uuid', 'payload_uuid', 'service_quote_uuid', 'created_at', 'deleted_at'],
         'service_quotes'       => ['uuid', 'company_uuid', 'amount', 'currency', 'meta', 'deleted_at'],
         'service_quote_items'  => ['id', 'service_quote_uuid', 'code', 'details', 'amount', 'deleted_at'],
         'ledger_invoices'      => ['uuid', 'company_uuid', 'order_uuid', 'deleted_at'],

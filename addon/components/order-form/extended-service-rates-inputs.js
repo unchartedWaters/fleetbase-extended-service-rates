@@ -10,7 +10,7 @@ const RULE = 'extended-service-rates';
 
 // The extension's inputs on the order form's details panel (registry
 // fleet-ops:component:order:form:details, which passes @order). They are stored in
-// order.meta.extended_service_rates = { service_rate, row, attributes }, which the order and
+// order.meta.extended_service_rates = { service_rate, row, attributes, customer }, which the order and
 // service-quotes/preliminary requests already carry as `meta`. The panel renders only when the
 // company has the extension enabled, and removes the entry when it does not. A failed request
 // shows its reason with a button to ask again.
@@ -73,6 +73,11 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         return this.options?.rows ?? [];
     }
 
+    // A heading over nothing to choose is noise: with one rate method, no rows and no attributes, the panel stays out of the way.
+    get showPanel() {
+        return this.enabled && (this.serviceRates.length > 1 || this.rows.length > 0 || this.optionAttributes.length > 0);
+    }
+
     get optionAttributes() {
         return this.options?.attributes ?? [];
     }
@@ -121,7 +126,9 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         if (!order.meta || typeof order.meta !== 'object') {
             set(order, 'meta', {});
         }
-        const entry = this.enabled && this.serviceRate !== '' ? { service_rate: this.serviceRate, row: this.row || null, attributes: { ...this.attributes } } : undefined;
+        // The quote request has no customer of its own, so the customer travels with the inputs.
+        const customer = this.customerUuid ? { customer: this.customerUuid } : {};
+        const entry = this.enabled && this.serviceRate !== '' ? { service_rate: this.serviceRate, row: this.row || null, attributes: { ...this.attributes }, ...customer } : undefined;
         set(order.meta, 'extended_service_rates', entry);
     }
 

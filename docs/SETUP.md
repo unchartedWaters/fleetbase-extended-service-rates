@@ -152,8 +152,8 @@ before the order is ready.
 ## Loading customers, overrides and rate lists
 
 The Extended Service Rates page shows customers and their overrides, and edits, imports and
-exports the rows of their rate lists, but it does not create customers or
-overrides. A loader does, through the console endpoints, signed in
+exports the rows of their rate lists, and the Customers tab puts a customer on a profile
+(including the default one), but it does not set overrides. A loader does, through the console endpoints, signed in
 as a user with `extended-service-rates manage rate-list` (and, for the profile,
 `manage rating-profile`). Sign in at `POST /int/v1/auth/login` for a bearer
 token, then:

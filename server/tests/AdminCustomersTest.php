@@ -286,6 +286,21 @@ test('a customer with no record is on the company default, and the contacts that
         ->and(array_column($found, 'profile'))->toBe([null, null]);
 });
 
+test('on the default profile a customer with no record can be added, and is then on the default without a profile of its own', function () {
+    $profile = Stores::profile('a');
+    Subjects::settings('a', $profile->uuid);
+    Stores::for('a')->saveCustomer(Database::customer('a', 2), null);
+
+    $found = adminCustomers()->find('main', '');
+
+    expect(array_column($found, 'where'))->toBe(['default', 'here']);
+
+    $saved = adminCustomers()->save(Database::customer('a', 1), 'main', null);
+
+    expect($saved['uses_default'])->toBeTrue()
+        ->and(array_column(adminCustomers()->find('main', ''), 'where'))->toBe(['here', 'here']);
+});
+
 test('another company\'s customers are never found, and an unknown profile is refused', function () {
     Stores::profile('a');
     Stores::profile('b');

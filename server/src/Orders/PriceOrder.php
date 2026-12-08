@@ -46,7 +46,7 @@ final class PriceOrder
 
         try {
             if ($subject->alreadyPurchased) {
-                return $this->record($company, $orderUuid, OrderRating::SKIPPED, ['problem_key' => 'already-purchased']);
+                return $this->purchased($company, $orderUuid);
             }
             $result = $this->pricer->price($subject);
             $status = $result['status'] ?? null;
@@ -120,7 +120,7 @@ final class PriceOrder
             }
 
             if ($purchased) {
-                return $this->record($company, $orderUuid, OrderRating::SKIPPED, ['problem_key' => 'already-purchased']);
+                return $this->purchased($company, $orderUuid);
             }
 
             return $this->record($company, $orderUuid, OrderRating::FAILED, ['problem_key' => self::ERROR_KEY]);
@@ -136,6 +136,25 @@ final class PriceOrder
         return $row->status === OrderRating::PRICED
             && $row->quote_uuid !== null
             && $this->sink->exists($company, $row->quote_uuid);
+    }
+
+    /**
+     * An order that already has a purchase rate is not priced again. When the rate is an extended quote
+     * the order form bought, the order is priced from that quote; any other rate is the user's choice.
+     */
+    private function purchased(string $company, string $orderUuid): OrderRating
+    {
+        $bought = $this->sink->adoptBoughtQuote($company, $orderUuid);
+        if ($bought === null) {
+            return $this->record($company, $orderUuid, OrderRating::SKIPPED, ['problem_key' => 'already-purchased']);
+        }
+
+        return $this->record($company, $orderUuid, OrderRating::PRICED, [
+            'quote_uuid'      => $bought['uuid'],
+            'profile_key'     => $bought['profile'],
+            'profile_version' => $bought['version'],
+            'source'          => $bought['source'],
+        ]);
     }
 
     private function row(string $company, string $orderUuid): ?OrderRating

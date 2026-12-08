@@ -105,8 +105,8 @@ final class Customers
     /**
      * Up to 20 of the company's Fleet-Ops customers (contacts of type customer, not deleted) whose name
      * contains $query, in name order, each with where it is now: "here" (on this profile), "default"
-     * (on the company default, which is not this profile) or "other" (on the named profile). A
-     * customer with no record yet is on the company default.
+     * (on the company default, which may be this profile, and can be added to it) or "other" (on the
+     * named profile). A customer with no record yet is on the company default.
      *
      * @return list<array{uuid: string, name: string, where: string, profile: string|null}>
      */
@@ -146,10 +146,11 @@ final class Customers
         $list = [];
         foreach ($contacts as $uuid => $name) {
             $on   = $profiles[$uuid] ?? null;
+            // Only a record puts a customer on the default profile for good; one with no record yet can be added to it.
             $at   = match (true) {
-                $on === $profile->uuid || ($on === null && $onDefault)  => 'here',
-                $on === null                                            => 'default',
-                default                                                 => 'other',
+                $on === $profile->uuid || ($on === null && $onDefault && array_key_exists($uuid, $profiles))  => 'here',
+                $on === null                                                                                  => 'default',
+                default                                                                                       => 'other',
             };
             $list[] = [
                 'uuid'    => (string) $uuid,
@@ -207,6 +208,11 @@ final class Customers
         $profile = $profileKey === null
             ? null
             : Profile::firstOf(Profile::ofCompany($this->company)->where('key', $profileKey)) ?? throw AdminRefused::notFound();
+        // Adding a customer that has no record to the default profile keeps it on the default, whichever profile that is later.
+        if ($profile !== null && $profile->uuid === Settings::of($this->company)?->default_profile_uuid
+            && Customer::firstOf(Customer::ofCompany($this->company)->where('customer_uuid', $customerUuid)) === null) {
+            $profile = null;
+        }
         try {
             $customer = (new RateListStore($this->context))->saveCustomer(
                 $customerUuid,
