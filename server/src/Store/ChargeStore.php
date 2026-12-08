@@ -14,7 +14,7 @@ final class ChargeStore
 {
     public const MAX_PER_ORDER = 20;
 
-    private const FIELDS = ['charge_key', 'product', 'quantity', 'amount', 'line_name', 'note'];
+    private const FIELDS = ['charge_key', 'product', 'quantity', 'amount', 'line_name', 'note', 'invoice_uuid'];
 
     public function __construct(private readonly StoreContext $context)
     {

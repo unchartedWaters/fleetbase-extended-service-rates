@@ -164,6 +164,7 @@ extended-service-rates:
     holiday-years: "Give between 1 and {max} years, each from {first} to {last}."
     order-already-priced: "This order is already priced, so it can't be priced again."
     order-not-priced: "This order's customer isn't set up for rating, so the order can't take manual charges."
+    charge-billed: "This charge is already on an invoice, so it can't be removed here. Correct the invoice in Ledger."
     profile-unreadable: "The profile's current version can't be read. Save a new version first."
     replace-empty: "The file has no rows, so replacing would remove every row. Add the rows, or merge instead."
     row-not-usable: "The row must be one of the customer's rows, from the rate method's rate structure, with no problems."

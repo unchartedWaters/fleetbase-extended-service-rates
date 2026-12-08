@@ -14,6 +14,7 @@ namespace Fleetbase\ExtendedServiceRates\Models;
  * @property string      $profile_version_uuid
  * @property string      $line_name
  * @property string|null $note
+ * @property string|null $invoice_uuid
  * @property string|null $added_by_uuid
  * @property string      $added_at
  * @property string|null $removed_by_uuid
@@ -37,6 +38,7 @@ final class ManualCharge extends RatingModel
         'profile_version_uuid',
         'line_name',
         'note',
+        'invoice_uuid',
         'added_by_uuid',
         'added_at',
         'removed_by_uuid',

@@ -2,6 +2,8 @@
 
 namespace Fleetbase\ExtendedServiceRates\Admin;
 
+use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
+use Fleetbase\ExtendedServiceRates\Invoices\LateCharges;
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\Settings;
@@ -50,7 +52,7 @@ final class Charges
     /**
      * @param (callable(): \DateTimeImmutable)|null $clock
      */
-    public function __construct(private readonly string $company, ?callable $clock = null)
+    public function __construct(private readonly string $company, ?callable $clock = null, private readonly ?InvoiceGateway $invoices = null)
     {
         $this->context = new StoreContext($company, $clock);
         $this->store   = new RatingStore($company, $clock);
@@ -142,14 +144,19 @@ final class Charges
                 throw self::refusal($failed);
             }
 
+            // The order has an invoice by now, so the charge goes onto it (see LateCharges). It is billed
+            // inside this transaction, so a charge that is then refused leaves no line behind.
+            $invoice = (new LateCharges($this->invoices))->bill($this->company, $orderUuid, $lineName ?? $line['name'], $line['unit']);
+
             try {
                 return $this->store->addManualCharge($orderUuid, $version, [
-                    'charge_key' => $key,
-                    'product'    => $line['product'],
-                    'quantity'   => Exact::canonical($quantity),
-                    'amount'     => $line['unit'],
-                    'line_name'  => $lineName ?? $line['name'],
-                    'note'       => $note,
+                    'charge_key'   => $key,
+                    'product'      => $line['product'],
+                    'quantity'     => Exact::canonical($quantity),
+                    'amount'       => $line['unit'],
+                    'line_name'    => $lineName ?? $line['name'],
+                    'note'         => $note,
+                    'invoice_uuid' => $invoice,
                 ], $userUuid);
             } catch (StoreRefused $refused) {
                 throw AdminRefused::fromStore($refused);
@@ -167,6 +174,9 @@ final class Charges
     {
         $charge = ManualCharge::firstOf(ManualCharge::ofCompany($this->company)->whereKey($uuid))
             ?? throw AdminRefused::notFound();
+        if ($charge->invoice_uuid !== null) {
+            throw AdminRefused::invalid('charge-billed');
+        }
         try {
             $removed = $this->store->removeManualCharge($charge, $userUuid);
         } catch (StoreRefused $refused) {
@@ -192,6 +202,7 @@ final class Charges
             'amount'               => $charge->amount,
             'line_name'            => $charge->line_name,
             'note'                 => $charge->note,
+            'invoice_uuid'         => $charge->invoice_uuid,
             'profile_version_uuid' => $charge->profile_version_uuid,
             'state'                => $charge->removed_at === null ? 'active' : 'removed',
             'added_at'             => Changes::time($charge->added_at),

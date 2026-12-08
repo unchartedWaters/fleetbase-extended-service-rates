@@ -2,10 +2,12 @@
 
 use Fleetbase\ExtendedServiceRates\Admin\AdminRefused;
 use Fleetbase\ExtendedServiceRates\Admin\Charges;
+use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Rating\ManualChargeInput;
 use Fleetbase\ExtendedServiceRates\Store\ChargeStore;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Database;
+use Fleetbase\ExtendedServiceRates\Tests\Support\FakeInvoices;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Orders;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 use Fleetbase\ExtendedServiceRates\Tests\Support\Stores;
@@ -20,9 +22,9 @@ beforeEach(function () {
     Database::seed();
 });
 
-function adminCharges(string $now = Stores::NOW, string $company = 'a'): Charges
+function adminCharges(string $now = Stores::NOW, string $company = 'a', ?InvoiceGateway $invoices = null): Charges
 {
-    return new Charges(Database::company($company), static fn () => new DateTimeImmutable($now));
+    return new Charges(Database::company($company), static fn () => new DateTimeImmutable($now), $invoices);
 }
 
 function chargeRefusal(Closure $call): array
@@ -343,4 +345,39 @@ test('the list shows the order\'s charges, removed ones too, newest first', func
 
 test('an order with no charges lists none', function () {
     expect(adminCharges()->list(Database::order('a')))->toBe(['charges' => []]);
+});
+
+test('a charge is billed on the order\'s open invoice and remembers which, and then it can\'t be removed', function () {
+    Stores::customer('a');
+    $gateway = new FakeInvoices(['uuid' => 'inv-1', 'status' => 'sent', 'currency' => 'CAD']);
+
+    $added = adminCharges(Stores::NOW, 'a', $gateway)->add(Database::order('a'), hourlyInput(), null);
+
+    expect($added['invoice_uuid'])->toBe('inv-1')
+        ->and($gateway->calls)->toBe([['addLine', 'inv-1', 'Hourly charge (1.75 h)', 7350]])
+        ->and(ManualCharge::query()->count())->toBe(1);
+    $body = chargeRefusal(fn () => adminCharges(Stores::NOW, 'a', $gateway)->remove($added['uuid'], null));
+    expect($body['status'])->toBe(422)
+        ->and($body['problems'][0]['key'])->toBe('extended-service-rates.admin.charge-billed');
+});
+
+test('a charge on an order with no invoice is stored unbilled and can be removed', function () {
+    Stores::customer('a');
+    $gateway = new FakeInvoices(null);
+
+    $added   = adminCharges(Stores::NOW, 'a', $gateway)->add(Database::order('a'), hourlyInput(), null);
+    $removed = adminCharges(Stores::NOW, 'a', $gateway)->remove($added['uuid'], null);
+
+    expect($added['invoice_uuid'])->toBeNull()
+        ->and($gateway->calls)->toBe([])
+        ->and($removed['state'])->toBe('removed');
+});
+
+test('a charge refused when it is added is not billed', function () {
+    Stores::customer('a');
+    $gateway = new FakeInvoices(['uuid' => 'inv-1', 'status' => 'sent', 'currency' => 'CAD']);
+
+    chargeRefusal(fn () => adminCharges(Stores::NOW, 'a', $gateway)->add(Database::order('a'), zoned(['charge_key' => 'nope']), null));
+
+    expect($gateway->calls)->toBe([]);
 });
