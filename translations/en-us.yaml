@@ -181,6 +181,16 @@ extended-service-rates:
     service-rate-required: Choose a rate method. The order cannot be priced without one.
   order-rating:
     already-purchased: The order's service was already purchased, so it was not priced.
+    charges:
+      add: Add charge
+      amount: "Amount ({currency})"
+      billed: On invoice
+      charge: Charge
+      choose: Choose a charge
+      note: Note (optional)
+      quantity: "Quantity ({unit})"
+      remove: Remove
+      title: Charges added to this order
     disabled: Automatic rating is turned off, so the order was not priced.
     failed: The order could not be priced.
     profile: "Profile {key}, version {version}"

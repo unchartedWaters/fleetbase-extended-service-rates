@@ -82,6 +82,21 @@ export default class RatingApiService extends Service {
         return this.post(`admin/orders/${this.segment(orderId)}/rating`);
     }
 
+    // The charges dispatchers add to an order after it is priced: { charges: [...], offered: [{ key, name,
+    // quantity, entered }] }. Adding takes { charge_key, quantity?, amount? (minor units), line_name?, note? };
+    // a charge already on an invoice can't be removed.
+    orderCharges(orderId) {
+        return this.get(`admin/orders/${this.segment(orderId)}/manual-charges`);
+    }
+
+    addOrderCharge(orderId, body) {
+        return this.post(`admin/orders/${this.segment(orderId)}/manual-charges`, body);
+    }
+
+    removeCharge(uuid) {
+        return this.delete(`admin/manual-charges/${this.segment(uuid)}`);
+    }
+
     // The default profile settings (GET/PUT admin/settings): { default_profile: key|null,
     // order_rating_enabled, profiles: [{ key, name }] }. A save takes either or both of the first two.
     settings() {

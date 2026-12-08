@@ -4,7 +4,7 @@ import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { ratingApiFor } from '../../services/rating-api';
 import { ratingMessage, refusalText } from '../../utils/rating-text';
-import { formatMoney } from '../../utils/money';
+import { formatMoney, decimalToMinor } from '../../utils/money';
 
 // The card on the order details page (registry fleet-ops:component:order:details:after-details,
 // which passes @resource, the order) showing how the extension priced the order. The server's
@@ -18,6 +18,14 @@ export default class OrderDetailsExtendedServiceRatesRatingComponent extends Com
     @tracked refusal = null;
     @tracked failure = null;
     @tracked retrying = false;
+    @tracked charges = [];
+    @tracked offered = [];
+    @tracked choice = '';
+    @tracked quantity = '';
+    @tracked amount = '';
+    @tracked note = '';
+    @tracked chargeRefusal = null;
+    @tracked chargeBusy = false;
 
     get failureText() {
         return refusalText(this.intl, this.failure);
@@ -59,7 +67,30 @@ export default class OrderDetailsExtendedServiceRatesRatingComponent extends Com
     }
 
     get visible() {
-        return this.failure !== null || ['priced', 'failed', 'skipped'].includes(this.status);
+        return this.failure !== null || ['priced', 'failed', 'skipped'].includes(this.status) || this.chargesVisible;
+    }
+
+    get chargesVisible() {
+        return this.offered.length > 0 || this.charges.length > 0;
+    }
+
+    get currency() {
+        return this.rating?.quote?.currency ?? 'USD';
+    }
+
+    // The active charges, each with its price and whether an invoice already carries it.
+    get chargeRows() {
+        return this.charges
+            .filter((charge) => charge.state === 'active')
+            .map((charge) => ({ uuid: charge.uuid, name: charge.line_name ?? charge.charge_key, amount: formatMoney(charge.amount, this.currency), billed: Boolean(charge.invoice_uuid) }));
+    }
+
+    get chosen() {
+        return this.offered.find((charge) => charge.key === this.choice) ?? null;
+    }
+
+    get chargeRefusalText() {
+        return refusalText(this.intl, this.chargeRefusal);
     }
 
     // A skip because rating is off or no profile is chosen can be fixed and retried; the other
@@ -79,6 +110,77 @@ export default class OrderDetailsExtendedServiceRatesRatingComponent extends Com
             this.rating = await this.ratingApi.orderRating(this.orderId);
         } catch (refusal) {
             this.failure = refusal?.refused === 'forbidden' ? null : refusal;
+        }
+        await this.loadCharges();
+    }
+
+    // A failed or refused read just leaves the charges section out; the rating above is the card.
+    @action async loadCharges() {
+        try {
+            const answer = await this.ratingApi.orderCharges(this.orderId);
+            this.charges = answer?.charges ?? [];
+            this.offered = answer?.offered ?? [];
+        } catch {
+            this.charges = [];
+            this.offered = [];
+        }
+    }
+
+    @action choose(event) {
+        this.choice = event.target.value;
+        this.quantity = '';
+        this.amount = '';
+        this.chargeRefusal = null;
+    }
+
+    @action setField(field, event) {
+        this[field] = event.target.value;
+    }
+
+    @action async addCharge() {
+        const charge = this.chosen;
+        if (charge === null || this.chargeBusy) {
+            return;
+        }
+        const body = { charge_key: charge.key };
+        if (charge.quantity) {
+            body.quantity = this.quantity.trim();
+        }
+        if (charge.entered) {
+            const parsed = decimalToMinor(this.amount, this.currency);
+            if (parsed.error || parsed.value === null) {
+                this.chargeRefusal = { refused: 'error', message: this.intl.t('extended-service-rates.console.input.money-invalid') };
+
+                return;
+            }
+            body.amount = parsed.value;
+        }
+        if (this.note.trim() !== '') {
+            body.note = this.note.trim();
+        }
+        this.chargeBusy = true;
+        this.chargeRefusal = null;
+        try {
+            await this.ratingApi.addOrderCharge(this.orderId, body);
+            this.choice = '';
+            this.quantity = '';
+            this.amount = '';
+            this.note = '';
+            await this.loadCharges();
+        } catch (refusal) {
+            this.chargeRefusal = refusal;
+        } finally {
+            this.chargeBusy = false;
+        }
+    }
+
+    @action async removeCharge(uuid) {
+        this.chargeRefusal = null;
+        try {
+            await this.ratingApi.removeCharge(uuid);
+            await this.loadCharges();
+        } catch (refusal) {
+            this.chargeRefusal = refusal;
         }
     }
 

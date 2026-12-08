@@ -381,3 +381,27 @@ test('a charge refused when it is added is not billed', function () {
 
     expect($gateway->calls)->toBe([]);
 });
+
+test('the charges an order can be given are its profile\'s offered ones, with what each asks for', function () {
+    Stores::customer('a');
+
+    $offered = adminCharges()->offered(Database::order('a'));
+
+    expect($offered)->toBe([
+        ['key' => 'hourly', 'name' => 'Hourly charge', 'quantity' => ['unit' => 'h', 'step' => '0.25', 'maximum' => '24'], 'entered' => null],
+        ['key' => 'entered', 'name' => 'Entered charge', 'quantity' => null, 'entered' => ['minimum' => 800, 'maximum' => 15000]],
+    ]);
+});
+
+test('a charge that is not offered is left out, and an order with no profile offers none', function () {
+    $profile = Stores::profile('a');
+    Stores::customer('a', $profile);
+    Stores::for('a')->addVersion($profile, Profiles::set(Profiles::example(), 'manual_charges.0.offered', false));
+
+    expect(array_column(adminCharges()->offered(Database::order('a')), 'key'))->toBe(['entered']);
+
+    Database::fresh();
+    Database::seed();
+
+    expect(adminCharges()->offered(Database::order('a')))->toBe([]);
+});

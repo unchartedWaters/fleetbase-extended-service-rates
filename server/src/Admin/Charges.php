@@ -105,12 +105,8 @@ final class Charges
         $note     = self::text($input, 'note', self::NOTE_MAX);
 
         $add = function () use ($orderUuid, $key, $timezone, $quantity, $amount, $lineName, $note, $userUuid): ManualCharge {
-            $order    = $this->context->order($orderUuid) ?? throw AdminRefused::notFound();
-            $contact  = $order->customer_uuid ?? null;
-            $customer = is_string($contact) && self::isContact($order->customer_type ?? null)
-                ? Customer::firstOf(Customer::ofCompany($this->company)->where('customer_uuid', $contact))
-                : null;
-            $profile  = $customer?->effectiveProfile() ?? Settings::defaultProfile($this->company);
+            $order                = $this->context->order($orderUuid) ?? throw AdminRefused::notFound();
+            [$customer, $profile] = $this->profileFor($order);
             if ($profile === null) {
                 throw AdminRefused::invalid('order-not-priced');
             }
@@ -165,6 +161,55 @@ final class Charges
         $charge = $this->context->transaction($add);
 
         return $this->charge($charge, $this->names->users([$userUuid]));
+    }
+
+    /**
+     * What a charge can be added from on this order: the profile's current charges that are offered, with
+     * the quantity limits or the amount range each asks for; none for an order with no profile.
+     *
+     * @return list<array{key: string, name: string, quantity: array<string, mixed>|null, entered: array<string, mixed>|null}>
+     */
+    public function offered(string $orderUuid): array
+    {
+        $order        = $this->context->order($orderUuid) ?? throw AdminRefused::notFound();
+        [, $profile]  = $this->profileFor($order);
+        if ($profile === null) {
+            return [];
+        }
+        $state        = new ProfileState($this->context, $profile);
+        $offered      = [];
+        foreach (R::items($state->normalized['manual_charges']) as $charge) {
+            if ($charge['offered'] === false) {
+                continue;
+            }
+            $quantity  = $charge['quantity'];
+            $entered   = $charge['entered'];
+            $offered[] = [
+                'key'      => R::text($charge['key']),
+                'name'     => R::text($charge['name']),
+                'quantity' => is_array($quantity) ? R::map($quantity) : null,
+                'entered'  => is_array($entered) ? R::map($entered) : null,
+            ];
+        }
+
+        return $offered;
+    }
+
+    /**
+     * The order's customer, when it is a Fleet-Ops contact set up for rating, and the profile that prices
+     * the order: the customer's, else the company default.
+     *
+     * @return array{0: Customer|null, 1: \Fleetbase\ExtendedServiceRates\Models\Profile|null}
+     */
+    private function profileFor(object $order): array
+    {
+        $contact  = $order->customer_uuid ?? null;
+        $customer = is_string($contact) && self::isContact($order->customer_type ?? null)
+            ? Customer::firstOf(Customer::ofCompany($this->company)->where('customer_uuid', $contact))
+            : null;
+        $profile  = $customer?->effectiveProfile() ?? Settings::defaultProfile($this->company);
+
+        return [$customer, $profile];
     }
 
     /**

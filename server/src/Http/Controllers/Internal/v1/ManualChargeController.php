@@ -22,7 +22,7 @@ class ManualChargeController extends ConsoleController
             return $refused;
         }
 
-        return $this->respond(fn () => $this->charges()->list($order));
+        return $this->respond(fn () => $this->charges()->list($order) + ['offered' => $this->charges()->offered($order)]);
     }
 
     public function store(Request $request, string $order): JsonResponse
