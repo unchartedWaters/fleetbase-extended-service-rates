@@ -5,10 +5,10 @@ use Symfony\Component\Yaml\Yaml;
 
 // Fleetbase 0.9 installs an extension's prebuilt engine into a console that was built without it.
 
-test('extension.json declares the Fleetbase 0.9 compat ranges', function () {
+test('extension.json declares the Fleetbase 0.9.4 and Fleet-Ops compat ranges', function () {
     $extension = json_decode(Docs::text('extension.json'), true);
 
-    expect($extension['compat'])->toBe(['console' => '>=0.9.0 <0.10.0', 'api' => '^2.0.6']);
+    expect($extension['compat'])->toBe(['console' => '>=0.9.4 <0.10.0', 'api' => '^2.0.6', 'extensions' => ['@fleetbase/fleetops-engine' => '>=0.7.4']]);
 });
 
 test('the engine uses the ember-core Fleetbase 0.9 ships and no module the console lacks', function () {
@@ -24,8 +24,8 @@ test('the engine uses the ember-core Fleetbase 0.9 ships and no module the conso
         ->and($imports)->not->toContain("from 'ember-lifeline'");
 });
 
-test('the docs name Fleetbase 0.9.0 as the oldest supported release', function (string $file) {
-    expect(Docs::text($file))->toContain('Fleetbase 0.9.0 or later')->not->toContain('Fleetbase 0.8.1 or later');
+test('the docs name Fleetbase 0.9.4 as the oldest supported release', function (string $file) {
+    expect(Docs::text($file))->toContain('Fleetbase 0.9.4 or later')->not->toContain('Fleetbase 0.9.0 or later');
 })->with(['README.md', 'docs/SETUP.md']);
 
 test('the test workflows also run on the fleetbase-0.9 branch', function (string $file) {
