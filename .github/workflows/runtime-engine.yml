@@ -27,14 +27,14 @@ on:
       fleetbase_ref:
         description: 'Fleetbase tag or branch whose console the engine is built against.'
         required: false
-        default: 'v0.9.3'
+        default: 'v0.9.4'
 
 permissions:
   contents: read
 
 env:
   ENGINE: '@unchartedwaters/extended-service-rates-engine'
-  FLEETBASE_REF: ${{ inputs.fleetbase_ref || 'v0.9.3' }}
+  FLEETBASE_REF: ${{ inputs.fleetbase_ref || 'v0.9.4' }}
 
 jobs:
   mount:

@@ -286,7 +286,7 @@ tax, it sends Ledger's tax of 0, so the invoice gets no tax or fails to sync.
 `.github/workflows/deploy.yml` publishes the engine to npm and the package to
 the Fleetbase Extensions registry with `flb publish --prebuilt` (Fleetbase CLI
 2) when a `v*` tag is pushed. It builds the console of Fleetbase
-`v0.9.3` with the engine in it, then uploads the engine tarball, the
+`v0.9.4` with the engine in it, then uploads the engine tarball, the
 Composer api archive and the prebuilt engine release that a 0.9 console mounts
 at boot. A release is mounted only by a console with the same ember-ui and
 ember-core minor it was built against, so a new Fleetbase minor needs a new
