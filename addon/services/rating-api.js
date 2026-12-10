@@ -70,6 +70,12 @@ export default class RatingApiService extends Service {
         return this.get('admin/order-form-options', { customer: customerUuid ?? '' });
     }
 
+    // What each service adds to the order being filled in (POST admin/order-form/service-prices, the body
+    // is the quote request: payload, distance, scheduled_at, meta): { prices: { key: { amount, currency }|null } }.
+    servicePrices(body) {
+        return this.post('admin/order-form/service-prices', body);
+    }
+
     // How an order was priced (GET admin/orders/{order}/rating): { order_uuid, status: priced|failed|skipped|none,
     // quote: { uuid, amount, currency }|null, problem: { key, params }|null, profile: { key, version }|null, source }.
     // The retry (POST, same path) answers with the same shape and is refused when the order is already

@@ -3,11 +3,14 @@ import { tracked } from '@glimmer/tracking';
 import { action, get, set } from '@ember/object';
 import { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
+import serializeArray from '@fleetbase/ember-core/utils/serialize-model-array';
 import { ratingApiFor } from '../../services/rating-api';
 import { refusalText } from '../../utils/rating-text';
 import { formatMoney } from '../../utils/money';
 
 const RULE = 'extended-service-rates';
+// Fleet-Ops triggers this on its order-creation service when the quotes should be asked for again.
+const QUOTE_REFRESH = 'service-quote-refresh-requested';
 
 // The extension's inputs on the order form's details panel (registry
 // fleet-ops:component:order:form:details, which passes @order). They are stored in
@@ -22,12 +25,14 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     @tracked serviceRate = '';
     @tracked row = '';
     @tracked attributes = {};
+    @tracked prices = {};
 
     @tracked failure = null;
     // The reminder to choose a rate method turns red only once the user has changed the field.
     @tracked serviceRateTouched = false;
 
     #load = 0;
+    #priced = 0;
 
     get failureText() {
         return refusalText(this.intl, this.failure);
@@ -43,11 +48,18 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         // the engine cannot reach it, the inline warning is the only guard.
         this.rules = getOwner(this).lookup('service:order-creation');
         this.rules?.setOrderValidationRule?.(RULE, () => !this.serviceRateMissing);
+        // The prices follow the order, so they are asked for again when Fleet-Ops asks for its quotes again.
+        this.rules?.on?.(QUOTE_REFRESH, this.requestPrices);
     }
+
+    requestPrices = () => {
+        this.loadPrices();
+    };
 
     willDestroy() {
         super.willDestroy(...arguments);
         this.rules?.clearOrderValidationRule?.(RULE);
+        this.rules?.off?.(QUOTE_REFRESH, this.requestPrices);
     }
 
     // Several service rates and none chosen: the server could not price the order.
@@ -87,7 +99,7 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     get services() {
         return (this.options?.attributes ?? [])
             .filter((attribute) => attribute.service)
-            .map((attribute) => ({ ...attribute, priceText: attribute.price ? `+${formatMoney(attribute.price.amount, attribute.price.currency)}` : null }));
+            .map((attribute) => ({ ...attribute, priceText: this.prices[attribute.key] ? `+${formatMoney(this.prices[attribute.key].amount, this.prices[attribute.key].currency)}` : null }));
     }
 
     // The latest answer wins when the customer changes while a request is out.
@@ -138,6 +150,35 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         const customer = this.customerUuid ? { customer: this.customerUuid } : {};
         const entry = this.enabled && this.serviceRate !== '' ? { service_rate: this.serviceRate, row: this.row || null, attributes: { ...this.attributes }, ...customer } : undefined;
         set(order.meta, 'extended_service_rates', entry);
+        this.requestPrices();
+    }
+
+    // What each service adds to this order, from the server's pricing of the order as it stands. The latest
+    // answer wins, and a failed one just leaves the services without a price.
+    async loadPrices() {
+        const run = ++this.#priced;
+        const { order } = this.args;
+        if (!order || this.services.length === 0 || !order.meta?.extended_service_rates) {
+            this.prices = {};
+
+            return;
+        }
+        const summary = order.route?.summary ?? order.route?.details?.summary ?? {};
+        let prices = {};
+        try {
+            const answer = await this.ratingApi.servicePrices({
+                payload: { entities: order.payload?.entities ? serializeArray(order.payload.entities) : [] },
+                distance: summary.totalDistance,
+                scheduled_at: order.scheduled_at,
+                meta: { extended_service_rates: order.meta.extended_service_rates },
+            });
+            prices = answer?.prices ?? {};
+        } catch {
+            prices = {};
+        }
+        if (run === this.#priced && !this.isDestroying && !this.isDestroyed) {
+            this.prices = prices;
+        }
     }
 
     @action setServiceRate(event) {

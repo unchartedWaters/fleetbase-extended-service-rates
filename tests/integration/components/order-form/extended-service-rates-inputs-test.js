@@ -34,10 +34,21 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
     hooks.beforeEach(function () {
         this.options = OPTIONS;
         this.calls = [];
+        this.priceCalls = [];
+        this.prices = {};
         const test = this;
         this.owner.register(
             'service:rating-api',
             class extends Service {
+                async servicePrices(body) {
+                    test.priceCalls.push(body);
+                    if (test.priceError) {
+                        throw test.priceError;
+                    }
+
+                    return { prices: test.prices };
+                }
+
                 async orderFormOptions(customer) {
                     test.calls.push(customer);
                     if (test.readError) {
@@ -124,19 +135,46 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         assert.deepEqual(this.order.meta.extended_service_rates.attributes, { rush: true });
     });
 
-    test('a service with a fixed price shows it beside its checkbox', async function (assert) {
+    test('a service shows what it adds to this order, asked of the server with the order', async function (assert) {
         this.options = {
             ...OPTIONS,
             attributes: [
-                { key: 'rush', label: 'Rush handling', type: 'boolean', choices: [], unit: null, service: true, price: { amount: 1600, currency: 'USD' } },
-                { key: 'sign', label: 'Signature', type: 'boolean', choices: [], unit: null, service: true, price: null },
+                { key: 'rush', label: 'Rush handling', type: 'boolean', choices: [], unit: null, service: true },
+                { key: 'sign', label: 'Signature', type: 'boolean', choices: [], unit: null, service: true },
             ],
         };
+        this.prices = { rush: { amount: 1776, currency: 'USD' }, sign: null };
+        this.order = { meta: {}, customer_uuid: 'c1', scheduled_at: '2027-01-01T10:00', route: { summary: { totalDistance: 5000 } } };
 
         await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+        await click('[data-test-esr-attribute="sign"]');
 
-        assert.dom('[data-test-esr-service-price="rush"]').hasText('+$16.00');
+        assert.dom('[data-test-esr-service-price="rush"]').hasText('+$17.76');
         assert.dom('[data-test-esr-service-price="sign"]').doesNotExist();
+        const last = this.priceCalls[this.priceCalls.length - 1];
+        assert.deepEqual(last.meta.extended_service_rates, { service_rate: 'exp', row: null, attributes: { sign: true }, customer: 'c1' });
+        assert.strictEqual(last.distance, 5000);
+        assert.strictEqual(last.scheduled_at, '2027-01-01T10:00');
+        assert.deepEqual(last.payload.entities, []);
+    });
+
+    test('a failed price request leaves the services without prices and without an error', async function (assert) {
+        this.options = { ...OPTIONS, attributes: [{ key: 'rush', label: 'Rush handling', type: 'boolean', choices: [], unit: null, service: true }] };
+        this.priceError = { refused: 'error' };
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+
+        assert.dom('[data-test-esr-service-price]').doesNotExist();
+        assert.dom('[data-test-esr-inputs-failure]').doesNotExist();
+    });
+
+    test('no prices are asked for when the profile offers no services', async function (assert) {
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+
+        assert.deepEqual(this.priceCalls, []);
     });
 
     test('without services there is no services heading', async function (assert) {
