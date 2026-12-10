@@ -45,7 +45,7 @@
     "@babel/core": "^7.23.2",
     "@ember/render-modifiers": "^2.1.0",
     "@embroider/test-setup": "^4.0.0",
-    "@fleetbase/ember-core": "^0.4.0",
+    "@fleetbase/ember-core": "^0.4.3",
     "@fleetbase/ember-ui": "^0.4.7",
     "@fortawesome/ember-fontawesome": "^3.1.1",
     "@fortawesome/fontawesome-svg-core": "7.3.1",

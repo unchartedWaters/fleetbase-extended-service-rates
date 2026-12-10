@@ -34,7 +34,7 @@ env:
   PNPM_VERSION: 12.4.2
   # The Fleetbase release whose console the prebuilt engine is built against. A release
   # is only mounted by a console with the same ember-ui and ember-core minor.
-  FLEETBASE_REF: v0.9.3
+  FLEETBASE_REF: v0.9.4
 
 jobs:
   check:

@@ -19,7 +19,7 @@ test('the engine uses the ember-core Fleetbase 0.9 ships and no module the conso
         $imports .= $file->getExtension() === 'js' ? (string) file_get_contents($file->getPathname()) : '';
     }
 
-    expect($package['dependencies']['@fleetbase/ember-core'])->toBe('^0.4.0')
+    expect($package['dependencies']['@fleetbase/ember-core'])->toBe('^0.4.3')
         ->and($package['dependencies'])->not->toHaveKey('ember-lifeline')
         ->and($imports)->not->toContain("from 'ember-lifeline'");
 });
@@ -52,3 +52,7 @@ test('the registry publish uses trusted publishing with the pinned Fleetbase CLI
         ->and($cli)->toHaveCount(1)
         ->and($cli[0])->toMatch('/^fleetbase\/fleetbase-cli\/action@[0-9a-f]{40}( #.*)?$/');
 });
+
+test('the engine is built against Fleetbase v0.9.4 and no older release is still named', function (string $file) {
+    expect(Docs::text($file))->toContain('v0.9.4')->not->toContain('v0.9.3');
+})->with(['.github/workflows/deploy.yml', '.github/workflows/runtime-engine.yml', 'docs/SETUP.md']);

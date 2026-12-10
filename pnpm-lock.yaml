@@ -40,8 +40,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.0
       '@fleetbase/ember-core':
-        specifier: ^0.4.0
-        version: 0.4.0(c63bc05bed21b7092a242f67846b8b5f)
+        specifier: ^0.4.3
+        version: 0.4.3(c63bc05bed21b7092a242f67846b8b5f)
       '@fleetbase/ember-ui':
         specifier: ^0.4.7
         version: 0.4.7(ddcb4718550771b1f14f6ce03abde22b)
@@ -1318,8 +1318,8 @@ packages:
     resolution: {integrity: sha512-UOwAww08dtyM4xZilwv/js6M5il6E3oXnFGISNt2eD60t/29yctU1khdaJN5Fgomyq115uPhjvPf8gVTbKyRSA==}
     engines: {node: '>= 18'}
 
-  '@fleetbase/ember-core@0.4.0':
-    resolution: {integrity: sha512-ZTuuZy0GhtMAykRE6P52d2DjZ9uv3lGU6qgTK4Etdh+itWKXVGGaenGPZW6k8khJJwYX5HZ93SMnCokBZjYfMg==}
+  '@fleetbase/ember-core@0.4.3':
+    resolution: {integrity: sha512-kuh8KZ+Zq4acpJDz5xX997SpBvSN/MMZix7LKK62vg8U98V9efvW6Pn+jSnbkWZmJPHWMUoIuqDHXAv1qHeTrA==}
     engines: {node: '>= 18'}
     hasBin: true
 
@@ -10439,7 +10439,7 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@fleetbase/ember-core@0.4.0(c63bc05bed21b7092a242f67846b8b5f)':
+  '@fleetbase/ember-core@0.4.3(c63bc05bed21b7092a242f67846b8b5f)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
       compress-json: 3.4.0
@@ -11793,8 +11793,8 @@ snapshots:
     dependencies:
       ajv: 6.15.0
 
-  ajv-formats@2.1.1:
-    dependencies:
+  ajv-formats@2.1.1(ajv@8.20.0):
+    optionalDependencies:
       ajv: 8.20.0
 
   ajv-keywords@3.5.2(ajv@6.15.0):
@@ -18936,7 +18936,7 @@ snapshots:
     dependencies:
       '@types/json-schema': 7.0.15
       ajv: 8.20.0
-      ajv-formats: 2.1.1
+      ajv-formats: 2.1.1(ajv@8.20.0)
       ajv-keywords: 5.1.0(ajv@8.20.0)
 
   semver@5.7.2: {}
