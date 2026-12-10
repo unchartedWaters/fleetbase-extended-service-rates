@@ -5,6 +5,7 @@ import { inject as service } from '@ember/service';
 import { getOwner } from '@ember/application';
 import { ratingApiFor } from '../../services/rating-api';
 import { refusalText } from '../../utils/rating-text';
+import { formatMoney } from '../../utils/money';
 
 const RULE = 'extended-service-rates';
 
@@ -75,11 +76,18 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
 
     // A heading over nothing to choose is noise: with one rate method, no rows and no attributes, the panel stays out of the way.
     get showPanel() {
-        return this.enabled && (this.serviceRates.length > 1 || this.rows.length > 0 || this.optionAttributes.length > 0);
+        return this.enabled && (this.serviceRates.length > 1 || this.rows.length > 0 || this.optionAttributes.length > 0 || this.services.length > 0);
     }
 
     get optionAttributes() {
-        return this.options?.attributes ?? [];
+        return (this.options?.attributes ?? []).filter((attribute) => !attribute.service);
+    }
+
+    // The yes-or-no attributes the profile offers as services, drawn together as checkboxes.
+    get services() {
+        return (this.options?.attributes ?? [])
+            .filter((attribute) => attribute.service)
+            .map((attribute) => ({ ...attribute, priceText: attribute.price ? `+${formatMoney(attribute.price.amount, attribute.price.currency)}` : null }));
     }
 
     // The latest answer wins when the customer changes while a request is out.

@@ -142,7 +142,19 @@ export default {
                     }
                 ],
                 "variants": {
-                    "boolean": [],
+                    "boolean": [
+                        {
+                            "name": "service",
+                            "type": "boolean",
+                            "when": {
+                                "scope": [
+                                    "order"
+                                ]
+                            },
+                            "optional": true,
+                            "default": false
+                        }
+                    ],
                     "choice": [
                         {
                             "name": "choices",

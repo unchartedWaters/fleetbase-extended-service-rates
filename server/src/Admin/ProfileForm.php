@@ -126,7 +126,7 @@ final class ProfileForm
                 self::optional(self::field('required_for', 'refs', ['ref' => 'service_rates', 'max' => 20]), []),
             ],
             'variants'      => [
-                'boolean' => [],
+                'boolean' => [self::optional(self::field('service', 'boolean', ['when' => ['scope' => ['order']]]), false)],
                 'choice'  => [self::field('choices', 'list', ['of' => 'choice', 'min' => 1, 'max' => 50])],
                 'number'  => [
                     self::optional(self::field('unit', 'text', ['nullable' => true]), null),

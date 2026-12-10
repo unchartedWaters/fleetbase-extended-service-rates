@@ -41,7 +41,7 @@ test('a customer without a row gets the default profile\'s rate methods and orde
         ->and(formOptions(null))->toBe($options)
         ->and(formOptions('not-a-contact'))->toBe($options);
     foreach ($options['attributes'] as $attribute) {
-        expect(array_keys($attribute))->toBe(['key', 'label', 'type', 'choices', 'unit']);
+        expect(array_keys($attribute))->toBe(['key', 'label', 'type', 'choices', 'unit', 'service', 'price']);
     }
 });
 
@@ -70,6 +70,60 @@ test('a choice attribute offers its choices and a number attribute its unit; ord
         ->and($byKey['wait']['choices'])->toBe([])
         ->and($byKey['extra']['choices'])->toBe([]);
 });
+
+test('an attribute marked as a service says so, and the others do not', function () {
+    $definition = Profiles::set(Profiles::example(), 'attributes.1', [
+        'key' => 'rush', 'name' => 'Rush handling', 'scope' => 'order', 'type' => 'boolean', 'required' => false, 'service' => true,
+    ]);
+    Subjects::settings('a', Stores::profile('a', $definition)->uuid);
+
+    $flags = [];
+    foreach (formOptions(Database::customer('a'))['attributes'] as $attribute) {
+        $flags[$attribute['key']] = $attribute['service'];
+    }
+
+    expect($flags)->toBe(['extra' => false, 'rush' => true]);
+});
+
+function serviceProfile(array $fee = []): array
+{
+    $definition = Profiles::set(Profiles::example(), 'attributes.0', [
+        'key' => 'extra', 'name' => 'Extra handling', 'scope' => 'order', 'type' => 'boolean', 'required' => false, 'service' => true,
+    ]);
+
+    return $fee === [] ? $definition : Profiles::set($definition, 'fees.0', $fee + $definition['fees'][0]);
+}
+
+function servicePrices(array $definition, ?array $overrides = null): array
+{
+    $profile = Stores::profile('a', $definition);
+    Subjects::settings('a', $profile->uuid);
+    Stores::customer('a', $profile, $overrides);
+    $prices = [];
+    foreach (formOptions(Database::customer('a'))['attributes'] as $attribute) {
+        $prices[$attribute['key']] = $attribute['price'];
+    }
+
+    return $prices;
+}
+
+test('a service whose fee is a fixed amount shows that price, and other attributes show none', function () {
+    expect(servicePrices(serviceProfile()))->toBe(['extra' => ['amount' => 1600, 'currency' => 'USD']]);
+});
+
+test('a service shows the customer\'s own amount when an override changes the fee', function () {
+    expect(servicePrices(serviceProfile(), ['fees.extra_handling.amount' => 2100]))
+        ->toBe(['extra' => ['amount' => 2100, 'currency' => 'USD']]);
+});
+
+test('a service shows no price when what it costs depends on the order', function (array $fee) {
+    expect(servicePrices(serviceProfile($fee)))->toBe(['extra' => null]);
+})->with([
+    'per entity'      => [['charge' => 'per_entity']],
+    'with a cap'      => [['maximum' => 5000]],
+    'with a date'     => [['effective_from' => '2999-01-01']],
+    'turned off'      => [['enabled' => false]],
+]);
 
 test('a customer on the default offers its own rows only', function () {
     $profile = Stores::profile('a');

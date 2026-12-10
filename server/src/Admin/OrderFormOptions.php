@@ -8,6 +8,7 @@ use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Orders\ProfileChoice;
 use Fleetbase\ExtendedServiceRates\Orders\RatingSubject;
 use Fleetbase\ExtendedServiceRates\Profile\ProfileReferences as R;
+use Fleetbase\ExtendedServiceRates\Profile\ProfileResolver;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**
@@ -29,7 +30,7 @@ final class OrderFormOptions
      *     enabled: bool,
      *     service_rates: list<array{key: string, name: string}>,
      *     rows: list<array{uuid: string, label: string}>,
-     *     attributes: list<array{key: string, label: string, type: string, choices: list<array{key: string, label: string}>, unit: string|null}>
+     *     attributes: list<array{key: string, label: string, type: string, choices: list<array{key: string, label: string}>, unit: string|null, service: bool, price: array{amount: int, currency: string}|null}>
      * }
      */
     public function for(?string $customerUuid): array
@@ -49,7 +50,9 @@ final class OrderFormOptions
         if ($choice->profile === null || (Settings::of($this->company)->order_rating_enabled ?? false) === false) {
             return $none;
         }
-        $normalized = (new ProfileState($this->context, $choice->profile))->normalized;
+        $state      = new ProfileState($this->context, $choice->profile);
+        $normalized = $state->normalized;
+        $resolved   = $this->resolved($state, $choice->customer === null ? [] : ($choice->customer->overrides ?? []));
         $rates      = [];
         $tables     = [];
         foreach (R::items($normalized['service_rates']) as $rate) {
@@ -71,6 +74,8 @@ final class OrderFormOptions
                     'type'    => R::text($attribute['type']),
                     'choices' => $choices,
                     'unit'    => is_string($attribute['unit'] ?? null) ? $attribute['unit'] : null,
+                    'service' => ($attribute['service'] ?? false) === true,
+                    'price'   => ($attribute['service'] ?? false) === true ? self::price($resolved, $attribute) : null,
                 ];
             }
         }
@@ -81,6 +86,58 @@ final class OrderFormOptions
             'rows'          => $choice->customer === null ? [] : $this->rows($choice->customer->uuid, $tables),
             'attributes'    => $attributes,
         ];
+    }
+
+    /**
+     * The profile as the engine prices with it today: dated changes in effect, then the customer's
+     * overrides.
+     *
+     * @param array<mixed> $overrides
+     *
+     * @return array<string, mixed>
+     */
+    private function resolved(ProfileState $state, array $overrides): array
+    {
+        $changes = [];
+        foreach ($state->live as $change) {
+            if ($change->problems === null) {
+                $changes[] = ['path' => $change->path, 'value' => $change->value, 'effective_from' => $change->effective_from];
+            }
+        }
+
+        return (new ProfileResolver())->resolve($state->normalized, $overrides, $changes, $state->today)['profile'];
+    }
+
+    /**
+     * A service's price when it is the same on every order: its fees "by attribute" are all flat,
+     * once per order, with no cap or dates, and at least one is on. Anything else depends on the
+     * order, so there is no price to show.
+     *
+     * @param array<string, mixed> $resolved
+     * @param array<string, mixed> $attribute
+     *
+     * @return array{amount: int, currency: string}|null
+     */
+    private static function price(array $resolved, array $attribute): ?array
+    {
+        $total = null;
+        foreach (R::items($resolved['fees']) as $fee) {
+            if ($fee['kind'] !== 'additional' || ($fee['attribute'] ?? null) !== $attribute['key']) {
+                continue;
+            }
+            if ($fee['enabled'] === false) {
+                continue;
+            }
+            $fixed = $fee['charge'] === 'per_order' && $fee['mode'] === 'flat' && is_int($fee['amount'] ?? null)
+                && ($fee['minimum'] ?? null) === null && ($fee['maximum'] ?? null) === null
+                && ($fee['effective_from'] ?? null) === null && ($fee['effective_until'] ?? null) === null;
+            if ($fixed === false) {
+                return null;
+            }
+            $total = ($total ?? 0) + $fee['amount'];
+        }
+
+        return $total === null ? null : ['amount' => $total, 'currency' => R::text($resolved['currency'])];
     }
 
     /**

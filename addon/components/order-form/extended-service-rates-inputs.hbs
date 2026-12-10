@@ -72,6 +72,20 @@
                 {{/if}}
             </div>
         {{/each}}
+        {{#if this.services.length}}
+            <fieldset class="space-y-1" data-test-esr-services>
+                <legend class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{t "extended-service-rates.order-form.services"}}</legend>
+                {{#each this.services as |service|}}
+                    <label class="flex items-center text-sm text-gray-700 dark:text-gray-200">
+                        <input type="checkbox" class="form-checkbox mr-2" data-test-esr-attribute={{service.key}} {{on "change" (fn this.setAttribute service)}} />
+                        {{service.label}}
+                        {{#if service.priceText}}
+                            <span class="ml-2 text-gray-500 dark:text-gray-400" data-test-esr-service-price={{service.key}}>{{service.priceText}}</span>
+                        {{/if}}
+                    </label>
+                {{/each}}
+            </fieldset>
+        {{/if}}
     </div>
 {{/if}}
 {{#if this.failure}}

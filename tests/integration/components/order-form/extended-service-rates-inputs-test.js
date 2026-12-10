@@ -106,6 +106,45 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         assert.dom('label[for="esr-row"]').hasText('Rate list row');
     });
 
+    test('services are drawn together under their own heading and are sent like other attributes', async function (assert) {
+        this.options = {
+            ...OPTIONS,
+            attributes: [...OPTIONS.attributes, { key: 'rush', label: 'Rush handling', type: 'boolean', choices: [], unit: null, service: true }],
+        };
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-services]').exists();
+        assert.dom('[data-test-esr-services] [data-test-esr-attribute="rush"]').exists();
+        assert.dom('[data-test-esr-service-price="rush"]').doesNotExist('no price when the server has none');
+        assert.dom('[data-test-esr-services] [data-test-esr-attribute="extra"]').doesNotExist();
+
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+        await click('[data-test-esr-attribute="rush"]');
+        assert.deepEqual(this.order.meta.extended_service_rates.attributes, { rush: true });
+    });
+
+    test('a service with a fixed price shows it beside its checkbox', async function (assert) {
+        this.options = {
+            ...OPTIONS,
+            attributes: [
+                { key: 'rush', label: 'Rush handling', type: 'boolean', choices: [], unit: null, service: true, price: { amount: 1600, currency: 'USD' } },
+                { key: 'sign', label: 'Signature', type: 'boolean', choices: [], unit: null, service: true, price: null },
+            ],
+        };
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-service-price="rush"]').hasText('+$16.00');
+        assert.dom('[data-test-esr-service-price="sign"]').doesNotExist();
+    });
+
+    test('without services there is no services heading', async function (assert) {
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+
+        assert.dom('[data-test-esr-services]').doesNotExist();
+    });
+
     test('a choice is a select, a yes or no is a checkbox, a number shows its unit', async function (assert) {
         await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
 

@@ -42,6 +42,7 @@ extended-service-rates:
     too-short: "The text can't be empty."
     changes-charge-mode: "An override or dated change can't add or remove {field}, because that changes how the charge works."
     required-and-required-for: "Use either required or required_for, not both."
+    service-needs-order-scope: "Only an order attribute can be offered as a service."
     unknown-field: "{field} isn't a field here."
     unknown-override: "{path} isn't a value that can be overridden."
     unknown-product: "{code} isn't one of the profile's products."
@@ -179,6 +180,7 @@ extended-service-rates:
     title: Extended Service Rates
     service-rate: Rate method
     service-rate-required: Choose a rate method. The order cannot be priced without one.
+    services: Services
   order-rating:
     already-purchased: The order's service was already purchased, so it was not priced.
     charges:
@@ -438,6 +440,7 @@ extended-service-rates:
         required: "When on, every order (or package) must have a value, or rating stops. Use this or 'required for', not both."
         required_for: "The rate methods that need a value for this attribute. Rating stops for orders using one of them without it."
         type: "Yes or no, a choice from a list, or a number."
+        service: "Offer this yes-or-no attribute as a service, a checkbox the dispatcher ticks on the order form. Order attributes only."
         choices: "The choices an order can pick from, each with a key and a label."
         unit: "The unit shown beside a number, such as h for hours."
         maximum: "The largest number an order may enter."
