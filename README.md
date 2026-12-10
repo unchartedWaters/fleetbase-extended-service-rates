@@ -12,8 +12,8 @@ rental business.
 
 ## Requirements
 
-- **Fleetbase 0.9.0 or later**, the release with the Extensions registry. 0.8.x
-  and earlier are not supported on this branch; `main` is the line for 0.8.
+- **Fleetbase 0.9.4 or later**, which checks the Fleet-Ops it needs against the
+  console. 0.9.0 to 0.9.3 and 0.8.x are not supported.
 - PHP `^8.2`
 - Node `>= 22`
 

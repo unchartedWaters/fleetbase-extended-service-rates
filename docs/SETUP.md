@@ -22,9 +22,9 @@ checked out on its own, not inside the Fleetbase repository.
 
 ## Requirements
 
-- **Fleetbase 0.9.0 or later.** PHP `^8.2` with `fleetbase/core-api` `^2.0`.
-  Fleetbase 0.8.x and earlier, including v0.7, are not supported on this
-  branch; `main` is the line for 0.8.
+- **Fleetbase 0.9.4 or later**, with Fleet-Ops (`@fleetbase/fleetops-engine`
+  `>=0.7.4`). PHP `^8.2` with `fleetbase/core-api` `^2.0`. Earlier releases are
+  not supported: before 0.9.4 the registry cannot check the Fleet-Ops it needs.
 - `brick/math` `^0.12`, for exact arithmetic.
 - Node `>= 22` for the Ember engine.
 - A current timezone database on production servers, and a current PHP.
