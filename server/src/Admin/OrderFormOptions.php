@@ -29,7 +29,7 @@ final class OrderFormOptions
      *     enabled: bool,
      *     service_rates: list<array{key: string, name: string}>,
      *     rows: list<array{uuid: string, label: string}>,
-     *     attributes: list<array{key: string, label: string, type: string, choices: list<array{key: string, label: string}>, unit: string|null}>
+     *     attributes: list<array{key: string, label: string, type: string, choices: list<array{key: string, label: string}>, unit: string|null, service: bool}>
      * }
      */
     public function for(?string $customerUuid): array
@@ -71,6 +71,7 @@ final class OrderFormOptions
                     'type'    => R::text($attribute['type']),
                     'choices' => $choices,
                     'unit'    => is_string($attribute['unit'] ?? null) ? $attribute['unit'] : null,
+                    'service' => ($attribute['service'] ?? false) === true,
                 ];
             }
         }

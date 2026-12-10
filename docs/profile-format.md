@@ -146,6 +146,7 @@ share a product.
 | `choices` | `choice` only: 1 to 50 `{ "key", "name" }` |
 | `unit` | `number` only, optional: the unit shown, for example `h` |
 | `maximum` | `number` only, optional, default 1,000,000 |
+| `service` | `boolean` only, optional, default `false`: `true` offers the attribute as a service, a checkbox the dispatcher ticks on the order form under "Services". Order attributes only. Its price is still a fee by attribute |
 | `required` | optional, default `false`: `true` needs a value on every order |
 | `required_for` | optional, default `[]`: rate method keys that need a value |
 

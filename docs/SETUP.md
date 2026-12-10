@@ -203,6 +203,7 @@ means `manage rating-profile` or `manage rate-list`.
 | --- | --- |
 | `GET admin/form`, `GET admin/holiday-calendars[/{country}]` | `see extension` |
 | `GET admin/order-form-options` | `see extension` |
+| `POST admin/order-form/service-prices` | `see extension` |
 | `GET admin/profiles[/{key}]`, `GET admin/rate-lists[/{uuid}]`, `GET admin/rate-lists/{uuid}/export`, `POST admin/preview` | either |
 | `GET admin/orders/{order}/manual-charges`, `GET admin/orders/{order}/rating` | either, or `manage manual-charge` |
 | `POST admin/profiles`, `PUT admin/profiles/{key}`, `PUT admin/profiles/{key}/name`, `PUT admin/profiles/{key}/archived`, `GET admin/samples`, `GET` and `POST admin/dated-changes`, `DELETE admin/dated-changes/{uuid}`, `GET` and `PUT admin/settings`, `POST admin/orders/{order}/rating` (retry) | `manage rating-profile` |

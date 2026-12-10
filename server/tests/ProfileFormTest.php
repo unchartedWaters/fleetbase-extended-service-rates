@@ -43,7 +43,7 @@ function formSamples(): array
 
     return [
         'product'               => $sample('products', 'product', null, ['code' => 'NEWQ', 'name' => 'New']),
-        'boolean attribute'     => $sample('attributes', 'attribute', 'boolean', $attribute + ['type' => 'boolean']),
+        'boolean attribute'     => $sample('attributes', 'attribute', 'boolean', $attribute + ['type' => 'boolean', 'service' => false]),
         'choice attribute'      => $sample('attributes', 'attribute', 'choice', $attribute + [
             'type'    => 'choice',
             'choices' => [['key' => 'a', 'name' => 'A']],

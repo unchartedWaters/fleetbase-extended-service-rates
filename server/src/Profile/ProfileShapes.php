@@ -65,6 +65,9 @@ final class ProfileShapes
             'required'     => S::optional(S::type('boolean'), false),
             'required_for' => S::optional(S::listOf(S::type('key'), 0, 20), []),
         ];
+        if ($type === 'boolean') {
+            $fields['service'] = S::optional(S::type('boolean'), false);
+        }
         if ($type === 'choice') {
             $fields['choices'] = S::listOf(S::object(['key' => S::type('key'), 'name' => S::type('text')]), 1, 50);
         }
@@ -78,6 +81,9 @@ final class ProfileShapes
         $attribute = $this->schema->fields($raw, $fields, $path);
         if ($attribute !== null && $attribute['required'] === true && $attribute['required_for'] !== []) {
             $this->schema->add(Problem::atPath(S::join($path, 'required_for'), 'required-and-required-for'));
+        }
+        if ($attribute !== null && ($attribute['service'] ?? false) === true && $attribute['scope'] !== 'order') {
+            $this->schema->add(Problem::atPath(S::join($path, 'service'), 'service-needs-order-scope'));
         }
 
         return $attribute;

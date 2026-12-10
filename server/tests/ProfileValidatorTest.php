@@ -144,6 +144,18 @@ test('a problem in one part of the profile', function (string $path, mixed $valu
         'attributes.0.required_for',
         'required-and-required-for',
     ],
+    'service on an entity attribute' => [
+        'attributes.0',
+        ['key' => 'extra', 'name' => 'Extra', 'scope' => 'entity', 'type' => 'boolean', 'service' => true],
+        'attributes.0.service',
+        'service-needs-order-scope',
+    ],
+    'service on a choice'          => [
+        'attributes.0',
+        ['key' => 'extra', 'name' => 'Extra', 'scope' => 'order', 'type' => 'choice', 'service' => true, 'choices' => [['key' => 'a', 'name' => 'A']]],
+        'attributes.0.service',
+        'unknown-field',
+    ],
     'choice with no choices'       => [
         'attributes.0',
         ['key' => 'size', 'name' => 'Size', 'scope' => 'order', 'type' => 'choice'],

@@ -16,6 +16,7 @@ Route::prefix('extended-service-rates/int/v1')
         $router->get('admin/settings', 'SettingsController@show');
         $router->put('admin/settings', 'SettingsController@update');
         $router->get('admin/order-form-options', 'SettingsController@orderFormOptions');
+        $router->post('admin/order-form/service-prices', 'SettingsController@servicePrices');
         $router->get('admin/profiles', 'ProfileController@index');
         $router->post('admin/profiles', 'ProfileController@store');
         $router->get('admin/profiles/{key}', 'ProfileController@show');

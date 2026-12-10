@@ -41,7 +41,7 @@ test('a customer without a row gets the default profile\'s rate methods and orde
         ->and(formOptions(null))->toBe($options)
         ->and(formOptions('not-a-contact'))->toBe($options);
     foreach ($options['attributes'] as $attribute) {
-        expect(array_keys($attribute))->toBe(['key', 'label', 'type', 'choices', 'unit']);
+        expect(array_keys($attribute))->toBe(['key', 'label', 'type', 'choices', 'unit', 'service']);
     }
 });
 
@@ -69,6 +69,20 @@ test('a choice attribute offers its choices and a number attribute its unit; ord
         ->and($byKey['wait']['unit'])->toBe('h')
         ->and($byKey['wait']['choices'])->toBe([])
         ->and($byKey['extra']['choices'])->toBe([]);
+});
+
+test('an attribute marked as a service says so, and the others do not', function () {
+    $definition = Profiles::set(Profiles::example(), 'attributes.1', [
+        'key' => 'rush', 'name' => 'Rush handling', 'scope' => 'order', 'type' => 'boolean', 'required' => false, 'service' => true,
+    ]);
+    Subjects::settings('a', Stores::profile('a', $definition)->uuid);
+
+    $flags = [];
+    foreach (formOptions(Database::customer('a'))['attributes'] as $attribute) {
+        $flags[$attribute['key']] = $attribute['service'];
+    }
+
+    expect($flags)->toBe(['extra' => false, 'rush' => true]);
 });
 
 test('a customer on the default offers its own rows only', function () {
