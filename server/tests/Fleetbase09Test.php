@@ -8,7 +8,11 @@ use Symfony\Component\Yaml\Yaml;
 test('extension.json declares the Fleetbase 0.9.4 and Fleet-Ops compat ranges', function () {
     $extension = json_decode(Docs::text('extension.json'), true);
 
-    expect($extension['compat'])->toBe(['console' => '>=0.9.4 <0.10.0', 'api' => '^2.0.6', 'extensions' => ['@fleetbase/fleetops-engine' => '>=0.7.4']]);
+    expect($extension['compat'])->toBe([
+        'console'    => '>=0.9.4 <0.10.0',
+        'api'        => '^2.0.6',
+        'extensions' => ['@fleetbase/fleetops-engine' => '>=0.7.4'],
+    ]);
 });
 
 test('the engine uses the ember-core Fleetbase 0.9 ships and no module the console lacks', function () {
