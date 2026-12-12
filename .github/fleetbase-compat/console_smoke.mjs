@@ -69,7 +69,7 @@ try {
     await page.goto(`${base}/extended-service-rates/profiles/ci-example`);
     await page.getByText('CI example').first().waitFor();
     await page.getByText('Version 1 of 1').first().waitFor();
-    await page.getByText('Scheduling timezone').first().waitFor();
+    await page.getByText('times in UTC').first().waitFor();
     await shot('02-profile');
     ok('the profile opens on its first version');
 
