@@ -1,4 +1,5 @@
-import { MenuItem, ExtensionComponent } from '@fleetbase/ember-core/contracts';
+import { MenuItem, ExtensionComponent, ActionButton } from '@fleetbase/ember-core/contracts';
+import { ROOT } from './utils/route-names';
 
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and
@@ -40,6 +41,16 @@ export default {
                 permission: 'fleet-ops update service-rate',
                 component: new ExtensionComponent('@unchartedwaters/extended-service-rates-engine', 'navigation/redirect-to-admin'),
             })
+        );
+
+        // A button on Fleet-Ops' Service Rates table (resource-view registry fleet-ops:service-rate:table:actions).
+        // Fleet-Ops' own New service rate page has no slot, so the rate page opens as this engine's route.
+        universe.getService('universe/resource-view-service')?.registerTableAction?.(
+            'fleet-ops',
+            'service-rate',
+            new ActionButton({ id: 'extended-service-rates', text: 'Quantity tiered rate', icon: 'tags' })
+                .withPermission('fleet-ops update service-rate')
+                .withHandler(({ owner }) => owner.lookup('service:host-router').transitionTo(ROOT))
         );
 
         // The inputs on the order form (the component receives @order).

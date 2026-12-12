@@ -76,4 +76,24 @@ module('Unit | extension', (hooks) => {
         assert.strictEqual(calls[1][0], 'fleet-ops:component:order:details:after-details');
         assert.strictEqual(calls[1][1].path, 'order-details/extended-service-rates-rating');
     });
+
+    test('the Service Rates table gets a Quantity tiered rate button that opens the page', (assert) => {
+        const calls = [];
+        const menu = { registerHeaderMenuItem: () => {}, registerMenuItem: () => {} };
+        const registry = { registerRenderableComponent: () => {} };
+        const views = { registerTableAction: (...args) => calls.push(args) };
+        const universe = { getService: (name) => ({ 'universe/menu-service': menu, registry, 'universe/resource-view-service': views })[name] ?? null };
+
+        extension.setupExtension({ lookup: () => null }, universe);
+
+        const [extensionName, resource, button] = calls[0];
+        assert.strictEqual(extensionName, 'fleet-ops');
+        assert.strictEqual(resource, 'service-rate');
+        const { text, permission, onClick } = button.toObject();
+        assert.strictEqual(text, 'Quantity tiered rate');
+        assert.strictEqual(permission, 'fleet-ops update service-rate');
+        const visited = [];
+        onClick({ owner: { lookup: (name) => (name === 'service:host-router' ? { transitionTo: (route) => visited.push(route) } : null) } });
+        assert.deepEqual(visited, ['console.extended-service-rates']);
+    });
 });
