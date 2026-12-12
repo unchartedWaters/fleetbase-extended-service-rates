@@ -45,15 +45,13 @@ export default {
 
         // A button on Fleet-Ops' Service Rates table (resource-view registry fleet-ops:service-rate:table:actions).
         // Fleet-Ops' own New service rate page has no slot, so the rate page opens as this engine's route.
-        universe
-            .getService('universe/resource-view-service')
-            ?.registerTableAction?.(
-                'fleet-ops',
-                'service-rate',
-                new ActionButton({ id: 'extended-service-rates', text: 'Extended Service Rates', icon: 'tags' })
-                    .withPermission('fleet-ops update service-rate')
-                    .withHandler(({ owner }) => owner.lookup('service:host-router').transitionTo(ROOT))
-            );
+        universe.getService('universe/resource-view-service')?.registerTableAction?.(
+            'fleet-ops',
+            'service-rate',
+            new ActionButton({ id: 'extended-service-rates', text: 'Extended Service Rates', icon: 'tags' })
+                .withPermission('fleet-ops update service-rate')
+                .withHandler(({ owner }) => owner.lookup('service:host-router').transitionTo(ROOT))
+        );
 
         // The inputs on the order form (the component receives @order).
         universe
