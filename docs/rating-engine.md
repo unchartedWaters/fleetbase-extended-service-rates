@@ -150,7 +150,7 @@ In this order, the engine:
 4. applies the overrides and the dated changes in effect on the rating date,
    and checks the result again;
 5. finds the rate method, which must be enabled and, when the customer has
-   `allowed_service_rates`, one of them;
+   `allowed_rating_methods`, one of them;
 6. checks the row against the rate method's rate structure;
 7. checks the order's attributes and entities.
 

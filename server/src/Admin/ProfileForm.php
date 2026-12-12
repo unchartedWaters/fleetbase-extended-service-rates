@@ -15,7 +15,7 @@ use Fleetbase\ExtendedServiceRates\Profile\ProfileShapes;
  *   choice (an object holding exactly one of `choices`), object (`of` a kind) or list (`of` a
  *   kind);
  * - ref: products, entity_types, rate_structures, columns, text_columns, money_columns,
- *   integer_columns, attributes, choices, holiday_lists or service_rates;
+ *   integer_columns, attributes, choices, holiday_lists or rating_methods;
  * A section may name a `group`: the sections of one group are drawn together as one page, each
  * still its own list of the profile (the Fees page holds fees, subtotal fees and manual charges).
  *
@@ -39,7 +39,7 @@ final class ProfileForm
                 ['key' => 'attributes', 'kind' => 'attribute', 'list' => true, 'max' => 20],
                 ['key' => 'entity_types', 'kind' => 'entity_type', 'list' => true, 'max' => 20],
                 ['key' => 'rate_structures', 'kind' => 'rate_structure', 'list' => true, 'max' => 10],
-                ['key' => 'service_rates', 'kind' => 'service_rate', 'list' => true, 'max' => 20],
+                ['key' => 'rating_methods', 'kind' => 'service_rate', 'list' => true, 'max' => 20],
                 ['key' => 'fees', 'kind' => 'fee', 'list' => true, 'max' => 50, 'ordered' => true, 'group' => 'fees'],
                 [
                     'key'     => 'subtotal_fees', 'kind' => 'subtotal_fee', 'list' => true, 'max' => 50,
@@ -123,7 +123,7 @@ final class ProfileForm
                 self::field('name', 'text'),
                 self::enum('scope', ['order', 'entity']),
                 self::optional(self::field('required', 'boolean'), false),
-                self::optional(self::field('required_for', 'refs', ['ref' => 'service_rates', 'max' => 20]), []),
+                self::optional(self::field('required_for', 'refs', ['ref' => 'rating_methods', 'max' => 20]), []),
             ],
             'variants'      => [
                 'boolean' => [self::optional(self::field('service', 'boolean', ['when' => ['scope' => ['order']]]), false)],

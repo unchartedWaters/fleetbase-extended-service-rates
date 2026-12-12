@@ -78,18 +78,18 @@ test('profile problems fill every placeholder, with types and kinds in plain wor
     throw new RuntimeException('The profile was accepted.');
 })->with([
     'a number with no maximum'   => [
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         -1,
         'The value must be at least 0.',
     ],
     'money as text'                => [
-        'service_rates.1.per_meter.rate',
+        'rating_methods.1.per_meter.rate',
         'x',
         'The value must be a whole number in the currency\'s minor unit, such as cents.',
     ],
     'a divisor of zero'            => ['fees.1.divisor', 0, 'The value must be more than 0.'],
     'a number above its maximum'   => [
-        'service_rates.1.per_meter.maximum_distance',
+        'rating_methods.1.per_meter.maximum_distance',
         20001,
         'The value must be at most 20000.',
     ],
@@ -98,12 +98,12 @@ test('profile problems fill every placeholder, with types and kinds in plain wor
         27.5,
         'The value must be a whole number in the currency\'s minor unit, such as cents.',
     ],
-    'a value left empty'          => ['service_rates.0.line_name', null, 'A value is required here.'],
-    'money left empty'            => ['service_rates.1.per_meter.rate', null, 'A value is required here.'],
-    'a tier price left empty'     => ['service_rates.0.tiers.0.price', ['value' => null], 'A value is required here.'],
+    'a value left empty'          => ['rating_methods.0.line_name', null, 'A value is required here.'],
+    'money left empty'            => ['rating_methods.1.per_meter.rate', null, 'A value is required here.'],
+    'a tier price left empty'     => ['rating_methods.0.tiers.0.price', ['value' => null], 'A value is required here.'],
     'a reference left empty'      => ['default_entity_type', null, 'A value is required here.'],
     'a list left empty'           => ['products', [], 'The number of entries must be at least 1.'],
-    'text left empty'             => ['service_rates.0.name', '', 'The text can\'t be empty.'],
+    'text left empty'             => ['rating_methods.0.name', '', 'The text can\'t be empty.'],
     'an unknown service rate'     => [
         'attributes.0.required_for',
         ['nope'],
@@ -155,7 +155,7 @@ test('a rating message fills every placeholder', function (array $price, string 
                     'rate_structures.0.columns.5',
                     ['key' => 'included', 'type' => 'integer'],
                 ),
-                'service_rates.0.tiers.0.up_to',
+                'rating_methods.0.tiers.0.up_to',
                 ['column' => 'included'],
             ),
         ])],
@@ -185,11 +185,11 @@ test('a rating message fills every placeholder', function (array $price, string 
             . "is another product's code or a fee's code, so Tiered delivery can't bill under it.",
     ],
     'a service rate turned off'              => [
-        [fn () => Orders::price(['overrides' => ['service_rates.tiered.enabled' => false]])],
+        [fn () => Orders::price(['overrides' => ['rating_methods.tiered.enabled' => false]])],
         'Tiered delivery is turned off.',
     ],
     'a service rate the customer may not use' => [
-        [fn () => Orders::price(['overrides' => ['allowed_service_rates' => ['distance']]])],
+        [fn () => Orders::price(['overrides' => ['allowed_rating_methods' => ['distance']]])],
         "Example customer can't use Tiered delivery.",
     ],
     'an unknown entity type'                 => [

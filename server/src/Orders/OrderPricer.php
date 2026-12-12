@@ -53,7 +53,7 @@ final class OrderPricer implements QuotePricer
             $serviceRate = $subject->inputs['service_rate'] ?? null;
             if (is_string($serviceRate) === false || $serviceRate === '') {
                 $state = new ProfileState(new StoreContext($company, $clock), $profile);
-                $rates = R::items($state->normalized['service_rates']);
+                $rates = R::items($state->normalized['rating_methods']);
                 if (count($rates) !== 1) {
                     return self::failed('service-rate-not-chosen');
                 }

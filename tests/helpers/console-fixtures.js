@@ -32,7 +32,7 @@ export default {
                 "max": 10
             },
             {
-                "key": "service_rates",
+                "key": "rating_methods",
                 "kind": "service_rate",
                 "list": true,
                 "max": 20
@@ -135,7 +135,7 @@ export default {
                     {
                         "name": "required_for",
                         "type": "refs",
-                        "ref": "service_rates",
+                        "ref": "rating_methods",
                         "max": 20,
                         "optional": true,
                         "default": []
@@ -1225,7 +1225,7 @@ export default {
                         ]
                     }
                 ],
-                "service_rates": [
+                "rating_methods": [
                     {
                         "key": "tiered",
                         "name": "Tiered delivery",

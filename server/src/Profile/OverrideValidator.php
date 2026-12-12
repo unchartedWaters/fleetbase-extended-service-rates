@@ -65,7 +65,7 @@ final class OverrideValidator
     {
         $known = array_map(
             static fn (array $rate): mixed => $rate['key'],
-            ProfileReferences::items($profile['service_rates']),
+            ProfileReferences::items($profile['rating_methods']),
         );
         foreach (ProfileReferences::strings($keys) as $key) {
             if (in_array($key, $known, true) === false) {

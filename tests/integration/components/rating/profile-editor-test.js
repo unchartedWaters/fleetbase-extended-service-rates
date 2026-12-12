@@ -39,7 +39,7 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
 
         assert.deepEqual(
             findAll('[data-test-section]').map((element) => element.dataset.testSection),
-            ['general', 'products', 'attributes', 'entity_types', 'rate_structures', 'service_rates', 'fees', 'holiday_lists']
+            ['general', 'products', 'attributes', 'entity_types', 'rate_structures', 'rating_methods', 'fees', 'holiday_lists']
         );
         await click('[data-test-section="fees"]');
 
@@ -295,12 +295,12 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
 
     test('references choose from what the profile holds', async function (assert) {
         await render(editor);
-        await click('[data-test-section="service_rates"]');
+        await click('[data-test-section="rating_methods"]');
 
-        const options = findAll('[data-test-field="service_rates.0.product"] option').map((option) => option.value);
+        const options = findAll('[data-test-field="rating_methods.0.product"] option').map((option) => option.value);
         assert.true(options.includes('TIERED'));
         assert.true(options.includes('HOURLY'));
-        assert.dom('[data-test-field="service_rates.0.tiers.0.price"] select[data-test-choice-value]').hasValue('first');
+        assert.dom('[data-test-field="rating_methods.0.tiers.0.price"] select[data-test-choice-value]').hasValue('first');
     });
 
     test("the currency and distance unit can't change once the profile exists", async function (assert) {
@@ -369,7 +369,7 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
     });
 
     test('a new profile takes its key and name, and its currency and unit', async function (assert) {
-        this.blank = { currency: 'CAD', distance_unit: 'km', products: [], entity_types: [], service_rates: [] };
+        this.blank = { currency: 'CAD', distance_unit: 'km', products: [], entity_types: [], rating_methods: [] };
         await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
 
         await fillIn('[data-test-new-key]', 'courier');
@@ -384,7 +384,7 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
     });
 
     test('the new profile inputs sit under the section title, with a code that follows the name', async function (assert) {
-        this.blank = { currency: 'CAD', distance_unit: 'km', products: [], entity_types: [], service_rates: [] };
+        this.blank = { currency: 'CAD', distance_unit: 'km', products: [], entity_types: [], rating_methods: [] };
         await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
 
         const title = this.element.querySelector('h2');
@@ -423,7 +423,7 @@ module('Integration | Component | rating/profile-editor', (hooks) => {
     });
 
     test('currency and timezone are picked from a searchable list and an unlisted value is flagged', async function (assert) {
-        this.blank = { currency: null, scheduling_timezone: null, distance_unit: 'km', products: [], entity_types: [], service_rates: [] };
+        this.blank = { currency: null, scheduling_timezone: null, distance_unit: 'km', products: [], entity_types: [], rating_methods: [] };
         await render(hbs`<Rating::ProfileEditor @form={{this.form}} @definition={{this.blank}} @isNew={{true}} @onSave={{this.save}} />`);
         await fillIn('[data-test-new-key]', 'courier');
         await fillIn('[data-test-new-name]', 'Courier');

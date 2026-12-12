@@ -36,7 +36,7 @@ module('Integration | Component | slots rendered in the host', (hooks) => {
         this.resource = { uuid: 'u1' };
         this.options = {
             enabled: true,
-            service_rates: [
+            rating_methods: [
                 { key: 'std', name: 'Standard' },
                 { key: 'exp', name: 'Express' },
             ],

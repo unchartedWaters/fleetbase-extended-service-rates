@@ -24,7 +24,7 @@ function nullProfileCustomer(string $company = 'a'): Customer
         'company_uuid'  => Database::company($company),
         'customer_uuid' => Database::customer($company),
         'profile_uuid'  => null,
-        'overrides'     => ['service_rates.distance.per_meter.rate' => 300],
+        'overrides'     => ['rating_methods.distance.per_meter.rate' => 300],
     ]);
 }
 
@@ -48,7 +48,7 @@ test('an order with no customer gets the default profile', function () {
 test('a customer that is not a contact gets the default profile and none of its overrides', function () {
     $default = Stores::profile('a');
     Subjects::settings('a', $default->uuid);
-    Stores::customer('a', $default, ['service_rates.distance.per_meter.rate' => 300]);
+    Stores::customer('a', $default, ['rating_methods.distance.per_meter.rate' => 300]);
 
     $choice = choice('a', ['customerUuid' => Database::customer('a'), 'customerIsContact' => false]);
 

@@ -19,7 +19,7 @@ test('normalize fills in optional fields with their defaults', function () {
         $profile['fees'][2]['enabled'],
         $profile['fees'][2]['if_missing'],
     );
-    unset($profile['service_rates'][1]['per_meter']['base_fee'], $profile['manual_charges'][1]['amount']);
+    unset($profile['rating_methods'][1]['per_meter']['base_fee'], $profile['manual_charges'][1]['amount']);
 
     $normalized = (new ProfileValidator())->normalize($profile);
 
@@ -27,7 +27,7 @@ test('normalize fills in optional fields with their defaults', function () {
         ->and($normalized['fees'][2]['minimum'])->toBeNull()
         ->and($normalized['fees'][2]['enabled'])->toBeTrue()
         ->and($normalized['fees'][2]['if_missing'])->toBe('stop')
-        ->and($normalized['service_rates'][1]['per_meter']['base_fee'])->toBe(0)
+        ->and($normalized['rating_methods'][1]['per_meter']['base_fee'])->toBe(0)
         ->and($normalized['manual_charges'][1]['amount'])->toBeNull()
         ->and($normalized['manual_charges'][0]['quantity']['step'])->toBe('0.25')
         ->and($normalized['entity_types'][0])->toBe(['key' => 'standard', 'name' => 'Standard', 'own_price' => null])
@@ -57,9 +57,9 @@ test('an entity type with own_price null counts in the tiers', function () {
 
 test('a tiered service rate needs no rate structure when no entity type has its own price', function () {
     $profile = Profiles::set(Profiles::example(), 'entity_types', [['key' => 'standard', 'name' => 'Standard']]);
-    $profile = Profiles::set($profile, 'service_rates.0.rate_structure', null);
-    $profile = Profiles::set($profile, 'service_rates.0.line_name', ['text' => 'Tiered delivery']);
-    $profile = Profiles::set($profile, 'service_rates.0.tiers', [['up_to' => null, 'price' => ['value' => 2700]]]);
+    $profile = Profiles::set($profile, 'rating_methods.0.rate_structure', null);
+    $profile = Profiles::set($profile, 'rating_methods.0.line_name', ['text' => 'Tiered delivery']);
+    $profile = Profiles::set($profile, 'rating_methods.0.tiers', [['up_to' => null, 'price' => ['value' => 2700]]]);
 
     expect((new ProfileValidator())->check($profile))->toBe([]);
 });
@@ -252,122 +252,122 @@ test('a problem in one part of the profile', function (string $path, mixed $valu
         'duplicate',
     ],
     // Service rates.
-    'unknown method'               => ['service_rates.0.method', 'per_stop', 'service_rates.0.method', 'not-one-of'],
+    'unknown method'               => ['rating_methods.0.method', 'per_stop', 'rating_methods.0.method', 'not-one-of'],
     'tiers without a table'        => [
-        'service_rates.0.rate_structure',
+        'rating_methods.0.rate_structure',
         null,
-        'service_rates.0.rate_structure',
+        'rating_methods.0.rate_structure',
         'tiers-need-rate-structure',
     ],
     'unknown rate structure'           => [
-        'service_rates.0.rate_structure',
+        'rating_methods.0.rate_structure',
         'nope',
-        'service_rates.0.rate_structure',
+        'rating_methods.0.rate_structure',
         'unknown-reference',
     ],
-    'unknown service product'      => ['service_rates.0.product', 'NOPE', 'service_rates.0.product', 'unknown-product'],
+    'unknown service product'      => ['rating_methods.0.product', 'NOPE', 'rating_methods.0.product', 'unknown-product'],
     'field of another method'      => [
-        'service_rates.0.per_meter',
+        'rating_methods.0.per_meter',
         ['rate' => 1, 'maximum_distance' => 10, 'rounding' => 'up'],
-        'service_rates.0.per_meter',
+        'rating_methods.0.per_meter',
         'unknown-field',
     ],
-    'no tiers'                     => ['service_rates.0.tiers', [], 'service_rates.0.tiers', 'too-few'],
+    'no tiers'                     => ['rating_methods.0.tiers', [], 'rating_methods.0.tiers', 'too-few'],
     'open tier not last'           => [
-        'service_rates.0.tiers.0.up_to',
+        'rating_methods.0.tiers.0.up_to',
         null,
-        'service_rates.0.tiers.0.up_to',
+        'rating_methods.0.tiers.0.up_to',
         'open-tier-not-last',
     ],
     'tiers not increasing'         => [
-        'service_rates.0.tiers.1.up_to',
+        'rating_methods.0.tiers.1.up_to',
         ['value' => 2],
-        'service_rates.0.tiers.1.up_to',
+        'rating_methods.0.tiers.1.up_to',
         'not-increasing',
     ],
     'tier up to zero'              => [
-        'service_rates.0.tiers.0.up_to',
+        'rating_methods.0.tiers.0.up_to',
         ['value' => 0],
-        'service_rates.0.tiers.0.up_to.value',
+        'rating_methods.0.tiers.0.up_to.value',
         'out-of-range',
     ],
     'tier column unknown'          => [
-        'service_rates.0.tiers.0.price',
+        'rating_methods.0.tiers.0.price',
         ['column' => 'nope'],
-        'service_rates.0.tiers.0.price.column',
+        'rating_methods.0.tiers.0.price.column',
         'unknown-reference',
     ],
     'tier price column not money'  => [
-        'service_rates.0.tiers.0.price',
+        'rating_methods.0.tiers.0.price',
         ['column' => 'code'],
-        'service_rates.0.tiers.0.price.column',
+        'rating_methods.0.tiers.0.price.column',
         'column-wrong-type',
     ],
     'tier price both kinds'        => [
-        'service_rates.0.tiers.0.price',
+        'rating_methods.0.tiers.0.price',
         ['column' => 'first', 'value' => 1],
-        'service_rates.0.tiers.0.price',
+        'rating_methods.0.tiers.0.price',
         'needs-exactly-one',
     ],
     'line name not text column'    => [
-        'service_rates.0.line_name',
+        'rating_methods.0.line_name',
         ['column' => 'first'],
-        'service_rates.0.line_name.column',
+        'rating_methods.0.line_name.column',
         'column-wrong-type',
     ],
     'column without a table'       => [
-        'service_rates.1.line_name',
+        'rating_methods.1.line_name',
         ['column' => 'code'],
-        'service_rates.1.line_name.column',
+        'rating_methods.1.line_name.column',
         'column-needs-rate-structure',
     ],
     'per meter no maximum'         => [
-        'service_rates.1.per_meter.maximum_distance',
+        'rating_methods.1.per_meter.maximum_distance',
         '__remove__',
-        'service_rates.1.per_meter.maximum_distance',
+        'rating_methods.1.per_meter.maximum_distance',
         'missing-field',
     ],
     'per meter maximum too far'    => [
-        'service_rates.1.per_meter.maximum_distance',
+        'rating_methods.1.per_meter.maximum_distance',
         20001,
-        'service_rates.1.per_meter.maximum_distance',
+        'rating_methods.1.per_meter.maximum_distance',
         'number-too-large',
     ],
     'minimum above maximum dist'   => [
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         2000,
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         'minimum-above-maximum',
     ],
     'rounding'                     => [
-        'service_rates.1.per_meter.rounding',
+        'rating_methods.1.per_meter.rounding',
         'down',
-        'service_rates.1.per_meter.rounding',
+        'rating_methods.1.per_meter.rounding',
         'not-one-of',
     ],
     'number with exponent'         => [
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         '1e1',
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         'wrong-type',
     ],
     'number with 7 decimals'       => [
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         '0.0000001',
-        'service_rates.1.per_meter.minimum_distance',
+        'rating_methods.1.per_meter.minimum_distance',
         'wrong-type',
     ],
-    'duplicate service rate'       => ['service_rates.1.key', 'tiered', 'service_rates.1.key', 'duplicate'],
+    'duplicate service rate'       => ['rating_methods.1.key', 'tiered', 'rating_methods.1.key', 'duplicate'],
     'money as a float'             => [
-        'service_rates.1.per_meter.rate',
+        'rating_methods.1.per_meter.rate',
         2.1,
-        'service_rates.1.per_meter.rate',
+        'rating_methods.1.per_meter.rate',
         'wrong-type',
     ],
     'money too large'              => [
-        'service_rates.1.per_meter.rate',
+        'rating_methods.1.per_meter.rate',
         100000001,
-        'service_rates.1.per_meter.rate',
+        'rating_methods.1.per_meter.rate',
         'out-of-range',
     ],
     // Fees.

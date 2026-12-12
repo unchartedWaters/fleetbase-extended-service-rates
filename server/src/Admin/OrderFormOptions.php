@@ -27,14 +27,14 @@ final class OrderFormOptions
     /**
      * @return array{
      *     enabled: bool,
-     *     service_rates: list<array{key: string, name: string}>,
+     *     rating_methods: list<array{key: string, name: string}>,
      *     rows: list<array{uuid: string, label: string}>,
      *     attributes: list<array{key: string, label: string, type: string, choices: list<array{key: string, label: string}>, unit: string|null, service: bool}>
      * }
      */
     public function for(?string $customerUuid): array
     {
-        $none   = ['enabled' => false, 'service_rates' => [], 'rows' => [], 'attributes' => []];
+        $none   = ['enabled' => false, 'rating_methods' => [], 'rows' => [], 'attributes' => []];
         $choice = ProfileChoice::for($this->company, new RatingSubject(
             $this->company,
             null,
@@ -52,7 +52,7 @@ final class OrderFormOptions
         $normalized = (new ProfileState($this->context, $choice->profile))->normalized;
         $rates      = [];
         $tables     = [];
-        foreach (R::items($normalized['service_rates']) as $rate) {
+        foreach (R::items($normalized['rating_methods']) as $rate) {
             $rates[] = ['key' => R::text($rate['key']), 'name' => R::text($rate['name'])];
             if (is_string($rate['rate_structure'] ?? null)) {
                 $tables[] = $rate['rate_structure'];
@@ -78,7 +78,7 @@ final class OrderFormOptions
 
         return [
             'enabled'       => true,
-            'service_rates' => $rates,
+            'rating_methods' => $rates,
             'rows'          => $choice->customer === null ? [] : $this->rows($choice->customer->uuid, $tables),
             'attributes'    => $attributes,
         ];

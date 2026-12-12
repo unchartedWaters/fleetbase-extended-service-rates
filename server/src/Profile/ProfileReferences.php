@@ -34,7 +34,7 @@ final class ProfileReferences
             'attributes',
             'entity_types',
             'rate_structures',
-            'service_rates',
+            'rating_methods',
             'fees',
             'subtotal_fees',
             'manual_charges',
@@ -49,8 +49,8 @@ final class ProfileReferences
         $this->rateStructures();
         $this->attributes();
         $this->entityTypes();
-        foreach (self::items($this->profile['service_rates']) as $index => $rate) {
-            $this->serviceRate($rate, "service_rates.$index");
+        foreach (self::items($this->profile['rating_methods']) as $index => $rate) {
+            $this->serviceRate($rate, "rating_methods.$index");
         }
         $this->rules();
         foreach (self::items($this->profile['manual_charges']) as $index => $charge) {
@@ -81,7 +81,7 @@ final class ProfileReferences
 
     private function attributes(): void
     {
-        $rates = $this->keys('service_rates');
+        $rates = $this->keys('rating_methods');
         foreach (self::items($this->profile['attributes']) as $index => $attribute) {
             if (isset($attribute['choices'])) {
                 $this->unique(self::items($attribute['choices']), 'key', "attributes.$index.choices");
@@ -115,7 +115,7 @@ final class ProfileReferences
             }
             $ownPrice = $type['own_price'];
             $this->product($ownPrice['product'], "entity_types.$index.own_price.product");
-            foreach (self::items($this->profile['service_rates']) as $rate) {
+            foreach (self::items($this->profile['rating_methods']) as $rate) {
                 if (
                     $rate['method'] === 'tiers'
                     && is_string($rate['rate_structure'])
@@ -253,7 +253,7 @@ final class ProfileReferences
             return;
         }
         $used = array_filter(
-            self::items($this->profile['service_rates']),
+            self::items($this->profile['rating_methods']),
             static fn (array $rate): bool => $rate['rate_structure'] === $table,
         );
         if ($used === []) {

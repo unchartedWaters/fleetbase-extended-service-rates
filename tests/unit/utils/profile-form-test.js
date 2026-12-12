@@ -30,11 +30,11 @@ const names = (fields) => fields.map((field) => field.name);
 module('Unit | Utility | profile-form', () => {
     test("an element has its common fields and its variant's fields", (assert) => {
         const serviceRate = kindOf(form, 'service_rate');
-        const tiered = definition.service_rates[0];
+        const tiered = definition.rating_methods[0];
 
         assert.strictEqual(variantOf(serviceRate, tiered), 'tiers');
         assert.deepEqual(names(fieldsFor(serviceRate, tiered)), ['key', 'name', 'product', 'rate_structure', 'line_name', 'billing_code_column', 'minimum', 'enabled', 'tiers']);
-        assert.deepEqual(names(fieldsFor(serviceRate, definition.service_rates[1])).slice(-1), ['per_meter']);
+        assert.deepEqual(names(fieldsFor(serviceRate, definition.rating_methods[1])).slice(-1), ['per_meter']);
     });
 
     test("a manual charge's variant is the amount field it sets", (assert) => {
@@ -106,7 +106,7 @@ module('Unit | Utility | profile-form', () => {
     });
 
     test("a stored element's empty fields of another variant or condition aren't unknown", (assert) => {
-        for (const section of ['fees', 'subtotal_fees', 'manual_charges', 'service_rates']) {
+        for (const section of ['fees', 'subtotal_fees', 'manual_charges', 'rating_methods']) {
             const kind = kindOf(form, form.sections.find((item) => item.key === section).kind);
             for (const item of definition[section]) {
                 assert.deepEqual(unknownFields(kind, item), [], `${section} ${item.key}`);
@@ -116,7 +116,7 @@ module('Unit | Utility | profile-form', () => {
 
     test("references list what the profile holds, in the element's own context", (assert) => {
         const values = (options) => options.map((option) => option.value);
-        const tiered = definition.service_rates[0];
+        const tiered = definition.rating_methods[0];
         const rows = definition.rate_structures[0];
 
         assert.deepEqual(values(refOptions('products', definition, {})).slice(0, 2), ['TIERED', 'SEPARATE']);
@@ -128,8 +128,8 @@ module('Unit | Utility | profile-form', () => {
         );
         assert.deepEqual(values(refOptions('money_columns', definition, tiered)), ['first', 'second', 'third', 'separate_price']);
         assert.deepEqual(values(refOptions('text_columns', definition, tiered)), ['code']);
-        assert.deepEqual(values(refOptions('money_columns', definition, definition.service_rates[1])), [], 'no rate structure, no columns');
-        assert.deepEqual(values(refOptions('service_rates', definition, {})), ['tiered', 'distance']);
+        assert.deepEqual(values(refOptions('money_columns', definition, definition.rating_methods[1])), [], 'no rate structure, no columns');
+        assert.deepEqual(values(refOptions('rating_methods', definition, {})), ['tiered', 'distance']);
     });
 
     test("an additional fee chooses from its own attribute's choices", (assert) => {

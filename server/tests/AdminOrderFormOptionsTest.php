@@ -21,7 +21,7 @@ function formOptions(?string $customer, string $company = 'a'): array
 
 test('nothing is offered while order rating is off or there is no default profile', function () {
     $profile = Stores::profile('a');
-    $off     = ['enabled' => false, 'service_rates' => [], 'rows' => [], 'attributes' => []];
+    $off     = ['enabled' => false, 'rating_methods' => [], 'rows' => [], 'attributes' => []];
 
     expect(formOptions(Database::customer('a')))->toBe($off);
     Subjects::settings('a', $profile->uuid, false);
@@ -36,8 +36,8 @@ test('a customer without a row gets the default profile\'s rate methods and orde
 
     expect($options['enabled'])->toBeTrue()
         ->and($options['rows'])->toBe([])
-        ->and($options['service_rates'])->not->toBe([])
-        ->and(array_keys($options['service_rates'][0]))->toBe(['key', 'name'])
+        ->and($options['rating_methods'])->not->toBe([])
+        ->and(array_keys($options['rating_methods'][0]))->toBe(['key', 'name'])
         ->and(formOptions(null))->toBe($options)
         ->and(formOptions('not-a-contact'))->toBe($options);
     foreach ($options['attributes'] as $attribute) {

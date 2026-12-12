@@ -10,10 +10,10 @@ use Fleetbase\ExtendedServiceRates\Tests\Support\Profiles;
 
 test('valid overrides have no problems', function () {
     $problems = (new OverrideValidator())->check(Profiles::example(), [
-        'service_rates.distance.per_meter.rate'       => 160,
-        'service_rates.tiered.enabled'                => false,
-        'service_rates.tiered.minimum'                => 1000,
-        'service_rates.tiered.tiers'                  => [['up_to' => null, 'price' => ['value' => 2000]]],
+        'rating_methods.distance.per_meter.rate'       => 160,
+        'rating_methods.tiered.enabled'                => false,
+        'rating_methods.tiered.minimum'                => 1000,
+        'rating_methods.tiered.tiers'                  => [['up_to' => null, 'price' => ['value' => 2000]]],
         'fees.heavy.thresholds'                       => [['over' => 30, 'amount' => 50]],
         'fees.peak.weekdays'                          => [7],
         'fees.peak.window'                            => ['from' => '22:00', 'to' => '05:00'],
@@ -24,7 +24,7 @@ test('valid overrides have no problems', function () {
         'manual_charges.hourly.offered'               => false,
         'manual_charges.hourly.quantity'              => ['unit' => 'h', 'step' => '0.5', 'maximum' => '12'],
         'manual_charges.entered.entered'              => ['minimum' => 500, 'maximum' => 9000],
-        'allowed_service_rates'                       => ['distance'],
+        'allowed_rating_methods'                       => ['distance'],
     ]);
 
     expect($problems)->toBe([]);
@@ -57,12 +57,12 @@ test('an override that the profile cannot take is refused', function (string $pa
         'extended-service-rates.profile.unknown-override',
     ],
     'the maximum distance'             => [
-        'service_rates.distance.per_meter.maximum_distance',
+        'rating_methods.distance.per_meter.maximum_distance',
         5000,
         'extended-service-rates.profile.unknown-override',
     ],
     'a per-meter field on tiers'       => [
-        'service_rates.tiered.per_meter.rate',
+        'rating_methods.tiered.per_meter.rate',
         100,
         'extended-service-rates.profile.unknown-override',
     ],
@@ -80,7 +80,7 @@ test('an override that the profile cannot take is refused', function (string $pa
         'extended-service-rates.profile.wrong-type',
     ],
     'an unknown service rate'          => [
-        'allowed_service_rates',
+        'allowed_rating_methods',
         ['nope'],
         'extended-service-rates.profile.unknown-reference',
     ],
@@ -105,7 +105,7 @@ test('an override that breaks the rule order checks is refused', function (strin
     ],
     'an unknown product'      => ['fees.peak.applies_to', ['NOPE'], 'extended-service-rates.profile.unknown-product'],
     'minimum above maximum'   => [
-        'service_rates.distance.per_meter.minimum_distance',
+        'rating_methods.distance.per_meter.minimum_distance',
         2000,
         'extended-service-rates.profile.minimum-above-maximum',
     ],
@@ -163,7 +163,7 @@ test('a tier list override replaces the whole list', function () {
 
     $quote = Orders::price([
         'profile'   => $profile,
-        'overrides' => ['service_rates.tiered.tiers' => [['up_to' => null, 'price' => ['value' => 2000]]]],
+        'overrides' => ['rating_methods.tiered.tiers' => [['up_to' => null, 'price' => ['value' => 2000]]]],
         'entities'  => array_fill(0, 3, Orders::entity(5)),
     ]);
 

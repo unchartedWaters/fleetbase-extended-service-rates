@@ -133,11 +133,11 @@ export default class RatingQuotePreviewComponent extends Component {
     }
 
     get serviceRates() {
-        return (this.definition.service_rates ?? []).map((rate) => ({ value: rate.key, label: rate.name ? `${rate.name} (${rate.key})` : rate.key, rate }));
+        return (this.definition.rating_methods ?? []).map((rate) => ({ value: rate.key, label: rate.name ? `${rate.name} (${rate.key})` : rate.key, rate }));
     }
 
     get chosenRate() {
-        return (this.definition.service_rates ?? []).find((rate) => rate.key === this.serviceRate) ?? null;
+        return (this.definition.rating_methods ?? []).find((rate) => rate.key === this.serviceRate) ?? null;
     }
 
     get needsDistance() {

@@ -107,7 +107,7 @@
       ]
     }
   ],
-  "service_rates": [
+  "rating_methods": [
     {
       "key": "tiered",
       "name": "Tiered delivery",

@@ -157,7 +157,7 @@ final class Preview
             ? null
             : RateList::firstOf(RateList::ofCompany($this->company)->whereKey($row->rate_list_uuid));
         $table = null;
-        foreach (R::items($state->normalized['service_rates']) as $rate) {
+        foreach (R::items($state->normalized['rating_methods']) as $rate) {
             if ($rate['key'] === $serviceRate) {
                 $table = $rate['rate_structure'];
             }

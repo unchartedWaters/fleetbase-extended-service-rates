@@ -50,7 +50,7 @@ final class RatingEngine
     private function serviceRate(array $profile, ?array $allowed, RatingRequest $request): array
     {
         $key = $request->serviceRate;
-        foreach (R::items($profile['service_rates']) as $rate) {
+        foreach (R::items($profile['rating_methods']) as $rate) {
             if ($rate['key'] !== $key) {
                 continue;
             }

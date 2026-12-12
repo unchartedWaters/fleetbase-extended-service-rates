@@ -85,7 +85,7 @@ test('a row from another table stops rating, or leaves the fee off', function (s
         'columns' => [['key' => 'code', 'type' => 'text', 'required' => true]],
         'row_key' => ['code'],
     ]);
-    $profile = Profiles::set($profile, 'service_rates.1.rate_structure', 'other');
+    $profile = Profiles::set($profile, 'rating_methods.1.rate_structure', 'other');
     $profile = Profiles::set($profile, 'fees.2.enabled', true);
     $profile = Profiles::set($profile, 'fees.2.amount', $this->column);
     $profile = Profiles::set($profile, 'fees.2.if_missing', $missing);

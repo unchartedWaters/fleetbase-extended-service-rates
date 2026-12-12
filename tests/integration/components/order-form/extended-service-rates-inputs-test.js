@@ -7,7 +7,7 @@ import { setupEngineRenderingTest } from 'dummy/tests/helpers/engine';
 
 const OPTIONS = {
     enabled: true,
-    service_rates: [
+    rating_methods: [
         { key: 'std', name: 'Standard' },
         { key: 'exp', name: 'Express' },
     ],
@@ -65,7 +65,7 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
     });
 
     test('renders nothing when the extension is disabled', async function (assert) {
-        this.options = { enabled: false, service_rates: [], rows: [], attributes: [] };
+        this.options = { enabled: false, rating_methods: [], rows: [], attributes: [] };
 
         await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
 
@@ -102,7 +102,7 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
     });
 
     test('shows nothing when there is nothing to choose, and still sends the only rate method', async function (assert) {
-        this.options = { enabled: true, service_rates: [{ key: 'std', name: 'Standard' }], rows: [], attributes: [] };
+        this.options = { enabled: true, rating_methods: [{ key: 'std', name: 'Standard' }], rows: [], attributes: [] };
 
         await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
 
@@ -238,13 +238,13 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
     });
 
     test('does not warn or block with one rate or with pricing off', async function (assert) {
-        this.options = { ...OPTIONS, service_rates: [OPTIONS.service_rates[0]] };
+        this.options = { ...OPTIONS, rating_methods: [OPTIONS.rating_methods[0]] };
         await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
         assert.dom('[data-test-esr-service-rate-required]').doesNotExist();
     });
 
     test('a single service rate is chosen and its select is hidden', async function (assert) {
-        this.options = { ...OPTIONS, service_rates: [OPTIONS.service_rates[0]], rows: [] };
+        this.options = { ...OPTIONS, rating_methods: [OPTIONS.rating_methods[0]], rows: [] };
 
         await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
 
@@ -258,7 +258,7 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
         await fillIn('[data-test-esr-service-rate]', 'std');
         assert.ok(this.order.meta.extended_service_rates);
 
-        this.options = { enabled: false, service_rates: [], rows: [], attributes: [] };
+        this.options = { enabled: false, rating_methods: [], rows: [], attributes: [] };
         set(this.order, 'customer_uuid', 'c2');
         await settled();
 

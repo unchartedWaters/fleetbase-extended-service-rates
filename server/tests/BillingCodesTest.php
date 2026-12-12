@@ -45,7 +45,7 @@ test('each route bills under its own code', function () {
 });
 
 test('the billing code can be the route\'s own code column', function () {
-    $profile = Profiles::set(BillingProfiles::profile(), 'service_rates.0.billing_code_column', 'code');
+    $profile = Profiles::set(BillingProfiles::profile(), 'rating_methods.0.billing_code_column', 'code');
 
     $quote = Orders::price(['profile' => $profile]);
 
@@ -53,7 +53,7 @@ test('the billing code can be the route\'s own code column', function () {
 });
 
 test('a service fee raised to its minimum keeps the route\'s billing code', function () {
-    $profile = Profiles::set(BillingProfiles::profile(), 'service_rates.0.minimum', 5000);
+    $profile = Profiles::set(BillingProfiles::profile(), 'rating_methods.0.minimum', 5000);
 
     $quote = Orders::price(['profile' => $profile, 'row' => Orders::ROW_1 + ['billing_code' => 'R-NORTH']]);
 
@@ -134,7 +134,7 @@ test('lines with the same product, name and amount but different billing codes s
 test('the billing code column defaults to none', function () {
     $normalized = (new ProfileValidator())->normalize(Profiles::example());
 
-    expect($normalized['service_rates'][0]['billing_code_column'])->toBeNull()
+    expect($normalized['rating_methods'][0]['billing_code_column'])->toBeNull()
         ->and((new ProfileValidator())->check(BillingProfiles::profile()))->toBe([]);
 });
 
@@ -143,7 +143,7 @@ test('the billing code column must be a text column of the service rate\'s table
     mixed $value,
     string $key,
 ) {
-    $path     = "service_rates.$rate.billing_code_column";
+    $path     = "rating_methods.$rate.billing_code_column";
     $problems = (new ProfileValidator())->check(Profiles::set(BillingProfiles::profile(), $path, $value));
 
     expect(array_map(static fn ($problem): array => [$problem->path, $problem->key], $problems))
@@ -176,10 +176,10 @@ test('a code that is one rate\'s own product is refused for another rate on the 
     Database::fresh();
     Database::seed();
     $profile                = BillingProfiles::profile();
-    $second                 = $profile['service_rates'][0];
+    $second                 = $profile['rating_methods'][0];
     $second['key']          = 'tiered_two';
     $second['product']      = 'FLAT_A';
-    $profile                = Profiles::append($profile, 'service_rates', $second);
+    $profile                = Profiles::append($profile, 'rating_methods', $second);
     $rateList               = Stores::rateList('a', Stores::customer('a', Stores::profile('a', $profile)));
 
     $rows = [['values' => Stores::row('R1', ['billing_code' => 'TIERED'])]];
@@ -191,7 +191,7 @@ test('a code that is one rate\'s own product is refused for another rate on the 
 test('a disabled service rate does not make rows need a billing code', function () {
     Database::fresh();
     Database::seed();
-    $profile      = Profiles::set(BillingProfiles::profile(), 'service_rates.0.enabled', false);
+    $profile      = Profiles::set(BillingProfiles::profile(), 'rating_methods.0.enabled', false);
     $rateList     = Stores::rateList('a', Stores::customer('a', Stores::profile('a', $profile)));
 
     $rows = Stores::for()->saveRows($rateList, 'rows', [['values' => Stores::row()]]);

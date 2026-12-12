@@ -79,7 +79,7 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
     }
 
     get serviceRates() {
-        return this.options?.service_rates ?? [];
+        return this.options?.rating_methods ?? [];
     }
 
     get rows() {

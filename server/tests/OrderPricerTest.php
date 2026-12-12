@@ -72,7 +72,7 @@ test('the pickup falls back to the creation time', function () {
 test('a non-contact customer gets the default profile and none of its overrides', function () {
     $profile = Stores::profile('a');
     Subjects::settings('a', $profile->uuid);
-    Stores::customer('a', $profile, ['service_rates.distance.per_meter.rate' => 300]);
+    Stores::customer('a', $profile, ['rating_methods.distance.per_meter.rate' => 300]);
     $plain = engineTotal();
 
     $vendor  = pricer()->price(Subjects::subject('a', ['customerUuid' => Database::customer('a')]));
@@ -89,11 +89,11 @@ test('a contact whose row has no profile gets the default profile with its overr
         'company_uuid'  => Database::company('a'),
         'customer_uuid' => Database::customer('a'),
         'profile_uuid'  => null,
-        'overrides'     => ['service_rates.distance.per_meter.rate' => 300],
+        'overrides'     => ['rating_methods.distance.per_meter.rate' => 300],
     ]);
     $withOverride = Orders::price([
         'service_rate' => 'distance', 'distance_meters' => 5000, 'row' => null, 'pickup' => '2027-03-03 10:00',
-        'entities'     => [Orders::entity(5)], 'overrides' => ['service_rates.distance.per_meter.rate' => 300],
+        'entities'     => [Orders::entity(5)], 'overrides' => ['rating_methods.distance.per_meter.rate' => 300],
     ])->total();
 
     $result = pricer()->price(Subjects::subject('a', ['customerUuid' => Database::customer('a'), 'customerIsContact' => true]));

@@ -12,7 +12,7 @@ use Fleetbase\ExtendedServiceRates\Profile\Schema as S;
  */
 final class OverridePaths
 {
-    public const ALLOWED_SERVICE_RATES = 'allowed_service_rates';
+    public const ALLOWED_SERVICE_RATES = 'allowed_rating_methods';
 
     private const FEE_FIELDS = [
         'common'     => ['applies_to', 'minimum', 'maximum', 'enabled'],
@@ -82,7 +82,7 @@ final class OverridePaths
         $rule = R::items($profile[$section])[$index];
 
         return match ($section) {
-            'service_rates'  => self::serviceRate($rule, $index, $field),
+            'rating_methods'  => self::serviceRate($rule, $index, $field),
             'fees'           => self::fee($rule, $index, $field),
             'subtotal_fees'  => in_array($field, self::SUBTOTAL_FIELDS, true)
                 ? self::entry(
@@ -108,7 +108,7 @@ final class OverridePaths
     {
         $parts = explode('.', $path);
         $kinds = [
-            'service_rates'  => 'service_rate',
+            'rating_methods'  => 'service_rate',
             'fees'           => 'fee',
             'subtotal_fees'  => 'subtotal_fee',
             'manual_charges' => 'manual_charge',
@@ -173,7 +173,7 @@ final class OverridePaths
      */
     private static function serviceRate(array $rule, int $index, string $field): ?array
     {
-        $pointer = ['service_rates', $index];
+        $pointer = ['rating_methods', $index];
         $method  = $rule['method'];
 
         return match (true) {
@@ -327,7 +327,7 @@ final class OverridePaths
      */
     private static function indexOf(array $profile, string $section, string $key): ?int
     {
-        if (in_array($section, ['service_rates', 'fees', 'subtotal_fees', 'manual_charges'], true) === false) {
+        if (in_array($section, ['rating_methods', 'fees', 'subtotal_fees', 'manual_charges'], true) === false) {
             return null;
         }
         foreach (R::items($profile[$section] ?? []) as $index => $rule) {

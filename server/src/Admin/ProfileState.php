@@ -71,7 +71,7 @@ final class ProfileState
 
     /**
      * The profile's own value at an override path; null when the path names nothing, and for
-     * allowed_service_rates, whose global value is "every service rate".
+     * allowed_rating_methods, whose global value is "every service rate".
      */
     public function globalValue(string $path): mixed
     {

@@ -38,7 +38,7 @@ test('money in rating messages is an amount in the profile currency, not cents',
         ->toBe('The amount for Entered charge must be from 8.00 to 150.00 USD.')
         ->and(($this->failure)([
             'service_rate'    => 'distance',
-            'overrides'       => ['service_rates.distance.per_meter.rate' => 100000000],
+            'overrides'       => ['rating_methods.distance.per_meter.rate' => 100000000],
             'distance_meters' => 900000,
         ]))->toBe('A line or the total is above the largest amount, 1000000.00 USD.');
 });
@@ -54,7 +54,7 @@ test('no message ends with a customer name, which may end in a full stop', funct
         expect($text)->not->toMatch('/\{customer\}\.$/');
     }
     expect(($this->failure)([
-        'overrides' => ['allowed_service_rates' => ['distance']],
+        'overrides' => ['allowed_rating_methods' => ['distance']],
         'labels'    => ['customer' => 'Example Supplies Ltd.', 'rate_list' => 'Main', 'row' => 'R1'],
     ]))->toBe("Example Supplies Ltd. can't use Tiered delivery.");
 });
@@ -82,18 +82,18 @@ test('an override for a rule the profile does not have names the rule', function
 })->with([
     'a fee'           => ['fees.overwieght.thresholds', 'There is no fee named overwieght.'],
     'a subtotal fee'  => ['subtotal_fees.nope.amount', 'There is no subtotal fee named nope.'],
-    'a service rate'  => ['service_rates.nope.minimum', 'There is no rate method named nope.'],
+    'a service rate'  => ['rating_methods.nope.minimum', 'There is no rate method named nope.'],
     'a manual charge' => ['manual_charges.nope.amount', 'There is no manual charge named nope.'],
 ]);
 
 test('a field that can never be overridden keeps its own message', function () {
     $problems = (new OverrideValidator())->check(
         Profiles::example(),
-        ['service_rates.distance.per_meter.maximum_distance' => 5000],
+        ['rating_methods.distance.per_meter.maximum_distance' => 5000],
     );
 
     expect(Messages::problems($problems))
-        ->toBe(["service_rates.distance.per_meter.maximum_distance isn't a value that can be overridden."]);
+        ->toBe(["rating_methods.distance.per_meter.maximum_distance isn't a value that can be overridden."]);
 });
 
 test('a rate structure column can have a name, which messages use', function () {
@@ -144,21 +144,21 @@ test('a percentage raised to its minimum is named by the fee alone', function ()
 });
 
 test('a line name can join a text and a column', function () {
-    $profile = Profiles::set(Profiles::example(), 'service_rates.0.line_name', ['text' => 'Route', 'column' => 'code']);
+    $profile = Profiles::set(Profiles::example(), 'rating_methods.0.line_name', ['text' => 'Route', 'column' => 'code']);
 
     expect(Orders::lines(Orders::price(['profile' => $profile]))[0][1])->toBe('Route: R1');
 });
 
 test('a line name needs a text or a column', function () {
-    $profile = Profiles::set(Profiles::example(), 'service_rates.0.line_name', []);
+    $profile = Profiles::set(Profiles::example(), 'rating_methods.0.line_name', []);
 
     expect(Messages::problems((new ProfileValidator())->check($profile)))
         ->toContain('Give at least one of: text, column.');
 });
 
 test('a tier can have a name, shown on its line', function () {
-    $profile = Profiles::set(Profiles::example(), 'service_rates.0.tiers.0.name', 'first two');
-    $profile = Profiles::set($profile, 'service_rates.0.tiers.1.name', 'next three');
+    $profile = Profiles::set(Profiles::example(), 'rating_methods.0.tiers.0.name', 'first two');
+    $profile = Profiles::set($profile, 'rating_methods.0.tiers.1.name', 'next three');
     $quote   = Orders::price(['profile' => $profile, 'entities' => array_fill(0, 3, Orders::entity(5))]);
 
     expect(array_slice(Orders::lines($quote), 0, 2))->toBe([
@@ -173,7 +173,7 @@ test('tier names can come with a tiers override', function () {
         ['up_to' => null, 'price' => ['value' => 1500], 'name' => 'each extra'],
     ];
 
-    expect((new OverrideValidator())->check(Profiles::example(), ['service_rates.tiered.tiers' => $tiers]))->toBe([]);
+    expect((new OverrideValidator())->check(Profiles::example(), ['rating_methods.tiered.tiers' => $tiers]))->toBe([]);
 });
 
 test('a line name longer than an invoice line allows is shortened', function () {

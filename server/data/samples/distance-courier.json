@@ -28,7 +28,7 @@
     ],
     "default_entity_type": "standard",
     "rate_structures": [],
-    "service_rates": [
+    "rating_methods": [
       {
         "key": "distance",
         "name": "Distance delivery",

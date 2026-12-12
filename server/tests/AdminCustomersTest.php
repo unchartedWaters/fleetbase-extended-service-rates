@@ -103,7 +103,7 @@ test('one customer shows each override next to the global value and the change i
     $profile  = Stores::profile('a');
     $customer = Stores::customer('a', $profile, [
         'subtotal_fees.percent.percentage' => 900,
-        'allowed_service_rates'            => ['tiered'],
+        'allowed_rating_methods'            => ['tiered'],
     ]);
     $store    = Stores::for('a', '2026-11-02T12:00:00Z');
     $store->addDatedChange($profile, 'subtotal_fees.percent.percentage', 1300, '2026-12-01');
@@ -115,7 +115,7 @@ test('one customer shows each override next to the global value and the change i
         ->and($shown['profile']['key'])->toBe('main')
         ->and($shown['overrides'])->toBe([
             [
-                'path'    => 'allowed_service_rates',
+                'path'    => 'allowed_rating_methods',
                 'value'   => ['tiered'],
                 'default' => null,
                 'change'  => null,

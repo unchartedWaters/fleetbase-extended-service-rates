@@ -83,7 +83,7 @@ test('only a subtotal fee\'s percentage or amount can be scheduled here', functi
     'a fee'                  => ['fees.heavy.minimum'],
     'a subtotal fee minimum' => ['subtotal_fees.percent.minimum'],
     'an unknown fee'         => ['subtotal_fees.nope.amount'],
-    'a service rate'         => ['service_rates.distance.per_meter.rate'],
+    'a service rate'         => ['rating_methods.distance.per_meter.rate'],
 ]);
 
 test('a change the store refuses comes back with its problems', function () {

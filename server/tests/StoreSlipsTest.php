@@ -89,13 +89,13 @@ test('the customers with an override for a path are listed', function () {
 
 test('amounts inside a value, such as a fixed rate or entered limits, are compared too', function () {
     $definition = Profiles::example();
-    unset($definition['service_rates'][1]['per_meter']);
-    $definition = Profiles::set($definition, 'service_rates.1.method', 'fixed_rate');
-    $definition = Profiles::set($definition, 'service_rates.1.fixed_rate', ['amount' => ['value' => 4500]]);
+    unset($definition['rating_methods'][1]['per_meter']);
+    $definition = Profiles::set($definition, 'rating_methods.1.method', 'fixed_rate');
+    $definition = Profiles::set($definition, 'rating_methods.1.fixed_rate', ['amount' => ['value' => 4500]]);
     $profile    = Stores::profile('a', $definition);
 
     expect(Stores::refusal(fn () => Stores::customer('a', $profile, [
-        'service_rates.distance.fixed_rate.amount' => ['value' => 45],
+        'rating_methods.distance.fixed_rate.amount' => ['value' => 45],
     ])))->toBe(['large-change'])
         ->and(Stores::refusal(fn () => Stores::customer('a', $profile, [
             'manual_charges.entered.entered' => ['minimum' => 8, 'maximum' => 15000],

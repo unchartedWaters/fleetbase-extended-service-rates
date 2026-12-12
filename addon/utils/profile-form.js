@@ -202,7 +202,7 @@ export function refOptions(ref, definition, context) {
         case 'entity_types':
         case 'rate_structures':
         case 'attributes':
-        case 'service_rates':
+        case 'rating_methods':
             return keyed(definition?.[ref]);
         case 'holiday_lists':
             return mapToEntries(definition?.holiday_lists).map((entry) => ({ value: entry.name, label: entry.name }));

@@ -18,14 +18,14 @@ test('money, percent and number values can change by date', function () {
             'value'          => [['over' => 30, 'amount' => 45]],
             'effective_from' => '2027-04-01',
         ],
-        ['path' => 'service_rates.distance.per_meter.rate', 'value' => 220, 'effective_from' => '2027-04-01'],
+        ['path' => 'rating_methods.distance.per_meter.rate', 'value' => 220, 'effective_from' => '2027-04-01'],
         [
-            'path'           => 'service_rates.distance.per_meter.minimum_distance',
+            'path'           => 'rating_methods.distance.per_meter.minimum_distance',
             'value'          => '12.5',
             'effective_from' => '2027-04-01',
         ],
         [
-            'path'           => 'service_rates.tiered.tiers',
+            'path'           => 'rating_methods.tiered.tiers',
             'value'          => [['up_to' => null, 'price' => ['value' => 2000]]],
             'effective_from' => '2027-04-01',
         ],
@@ -49,11 +49,11 @@ test('other values cannot change by date', function (array $change, string $key)
         'extended-service-rates.profile.not-dated',
     ],
     'the rounding'    => [
-        ['path' => 'service_rates.distance.per_meter.rounding', 'value' => 'none', 'effective_from' => '2027-04-01'],
+        ['path' => 'rating_methods.distance.per_meter.rounding', 'value' => 'none', 'effective_from' => '2027-04-01'],
         'extended-service-rates.profile.not-dated',
     ],
     'allowed rates'   => [
-        ['path' => 'allowed_service_rates', 'value' => [], 'effective_from' => '2027-04-01'],
+        ['path' => 'allowed_rating_methods', 'value' => [], 'effective_from' => '2027-04-01'],
         'extended-service-rates.profile.not-dated',
     ],
     'an unknown path' => [

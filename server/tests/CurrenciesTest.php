@@ -57,7 +57,7 @@ test('money in rating messages has the currency\'s own decimals', function (
         ->and($english([
             'profile'         => $profile,
             'service_rate'    => 'distance',
-            'overrides'       => ['service_rates.distance.per_meter.rate' => 100000000],
+            'overrides'       => ['rating_methods.distance.per_meter.rate' => 100000000],
             'distance_meters' => 900000,
         ]))->toBe("A line or the total is above the largest amount, $largest $currency.");
 })->with([

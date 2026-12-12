@@ -84,7 +84,7 @@ line name are shown with up to 3 decimals, for example `Parcel fee (1.751 kg)`.
   "entity_types": [],
   "default_entity_type": "standard",
   "rate_structures": [],
-  "service_rates": [],
+  "rating_methods": [],
   "fees": [],
   "subtotal_fees": [],
   "manual_charges": [],
@@ -102,7 +102,7 @@ line name are shown with up to 3 decimals, for example `Parcel fee (1.751 kg)`.
 | `entity_types` | at least one entity type |
 | `default_entity_type` | key of the type for entities with none |
 | `rate_structures` | optional, default `[]` |
-| `service_rates` | at least one rate method |
+| `rating_methods` | at least one rate method |
 | `fees` | optional, default `[]` |
 | `subtotal_fees` | optional, default `[]` |
 | `manual_charges` | optional, default `[]` |
@@ -828,33 +828,33 @@ Overrides are a JSON object from a *path* to a value:
 
 ```json
 {
-  "service_rates.distance.per_meter.rate": 160,
+  "rating_methods.distance.per_meter.rate": 160,
   "fees.heavy.thresholds": [{ "over": 30, "amount": 50 }],
   "subtotal_fees.fuel.percentage": 900,
   "manual_charges.visit.offered": true,
-  "allowed_service_rates": ["route"]
+  "allowed_rating_methods": ["route"]
 }
 ```
 
-A path is the section of the profile (`service_rates`, `fees`, `subtotal_fees`
+A path is the section of the profile (`rating_methods`, `fees`, `subtotal_fees`
 or `manual_charges`), the rule's key and a field, `K` below. A list is replaced
 as a whole. `null` is allowed wherever the profile allows it.
 
 | Path | Value |
 | --- | --- |
-| `service_rates.K.enabled` | boolean |
-| `service_rates.K.minimum` | money or `null` |
-| `service_rates.K.tiers` | the whole list of tiers |
-| `service_rates.K.per_meter.rate` | money |
-| `service_rates.K.per_meter.base_fee` | money |
-| `service_rates.K.per_meter.minimum_distance` | number |
-| `service_rates.K.per_meter.rounding` | `up`, `nearest` or `none` |
-| `service_rates.K.fixed_rate.amount` | `{ "value": amount }` or a column |
+| `rating_methods.K.enabled` | boolean |
+| `rating_methods.K.minimum` | money or `null` |
+| `rating_methods.K.tiers` | the whole list of tiers |
+| `rating_methods.K.per_meter.rate` | money |
+| `rating_methods.K.per_meter.base_fee` | money |
+| `rating_methods.K.per_meter.minimum_distance` | number |
+| `rating_methods.K.per_meter.rounding` | `up`, `nearest` or `none` |
+| `rating_methods.K.fixed_rate.amount` | `{ "value": amount }` or a column |
 | `fees.K.F` | any field in the fee lists below |
 | `subtotal_fees.K.F` | any field in the subtotal fee list below |
 | `manual_charges.K.F` | `amount`, `entered`, `quantity`, `offered` |
 | `holiday_lists.NAME` | a list of dates, for a list the profile has |
-| `allowed_service_rates` | rate keys the customer may order; `[]` allows none |
+| `allowed_rating_methods` | rate keys the customer may order; `[]` allows none |
 
 Every fee's `applies_to`, `minimum`, `maximum` and `enabled` can be
 overridden. So can a peak hours fee's `amount`, `percentage`, `if_missing`,

@@ -21,7 +21,7 @@ test('tiers can take their limit and price from row columns', function () {
         'type'     => 'integer',
         'required' => true,
     ]);
-    $profile = Profiles::set($profile, 'service_rates.0.tiers', [
+    $profile = Profiles::set($profile, 'rating_methods.0.tiers', [
         ['up_to' => ['column' => 'included'], 'price' => ['column' => 'first']],
         ['up_to' => null, 'price' => ['column' => 'second']],
     ]);
@@ -44,7 +44,7 @@ test('a blank tier limit stops rating only when the order reaches it', function 
         'type'     => 'integer',
         'required' => false,
     ]);
-    $profile = Profiles::set($profile, 'service_rates.0.tiers', [
+    $profile = Profiles::set($profile, 'rating_methods.0.tiers', [
         ['up_to' => ['value' => 2], 'price' => ['column' => 'first']],
         ['up_to' => ['column' => 'included'], 'price' => ['column' => 'second']],
         ['up_to' => null, 'price' => ['column' => 'third']],
@@ -70,7 +70,7 @@ test('a tier that covers no entities makes no line', function () {
 });
 
 test('more entities than a closed last tier allows stops rating', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.0.tiers.2.up_to', ['value' => 6]);
+    $profile = Profiles::set($this->profile, 'rating_methods.0.tiers.2.up_to', ['value' => 6]);
 
     Orders::price(['profile' => $profile, 'entities' => array_fill(0, 7, Orders::entity(5))]);
 })->throws(RatingFailed::class, 'extended-service-rates.rating.too-many-entities-for-tiers');
@@ -80,7 +80,7 @@ test('a tiered service rate needs at least one entity', function () {
 })->throws(RatingFailed::class, 'extended-service-rates.rating.no-entities');
 
 test('the line name can come from a text column of the row', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.0.line_name', ['column' => 'code']);
+    $profile = Profiles::set($this->profile, 'rating_methods.0.line_name', ['column' => 'code']);
 
     $quote = Orders::price(['profile' => $profile]);
 
@@ -151,7 +151,7 @@ test('on a per-meter service rate every entity is billed under its product', fun
 });
 
 test('per meter rounding', function (string $rounding, int $meters, string $name, int $amount) {
-    $profile = Profiles::set($this->profile, 'service_rates.1.per_meter.rounding', $rounding);
+    $profile = Profiles::set($this->profile, 'rating_methods.1.per_meter.rounding', $rounding);
 
     $quote = Orders::price([
         'profile'         => $profile,
@@ -206,7 +206,7 @@ test('a per-meter rate prices a distance of zero at its minimum distance and bas
 });
 
 test('a fixed rate from a value or a column', function (array $amount, int $cents) {
-    $profile = Profiles::set($this->profile, 'service_rates.0', [
+    $profile = Profiles::set($this->profile, 'rating_methods.0', [
         'key'            => 'tiered',
         'name'           => 'Fixed',
         'product'        => 'TIERED',
@@ -225,7 +225,7 @@ test('a fixed rate from a value or a column', function (array $amount, int $cent
 ]);
 
 test('a minimum replaces the service fee lines with one line', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.0.minimum', 6000);
+    $profile = Profiles::set($this->profile, 'rating_methods.0.minimum', 6000);
 
     $quote = Orders::price(['profile' => $profile, 'entities' => [Orders::entity(5), Orders::entity(5, 'separate')]]);
 
@@ -236,13 +236,13 @@ test('a minimum replaces the service fee lines with one line', function () {
 });
 
 test('a minimum below the service fee changes nothing', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.0.minimum', 1000);
+    $profile = Profiles::set($this->profile, 'rating_methods.0.minimum', 1000);
 
     expect(Orders::lines(Orders::price(['profile' => $profile])))->toBe([['TIERED', 'Tiered delivery', 1, 2700, 2700]]);
 });
 
 test('a minimum does not raise a $0 service fee', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.0.minimum', 5000);
+    $profile = Profiles::set($this->profile, 'rating_methods.0.minimum', 5000);
 
     $quote = Orders::price([
         'profile' => $profile,
@@ -253,7 +253,7 @@ test('a minimum does not raise a $0 service fee', function () {
 });
 
 test('the maximum distance is checked before rounding', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.1.per_meter.rounding', 'nearest');
+    $profile = Profiles::set($this->profile, 'rating_methods.1.per_meter.rounding', 'nearest');
 
     Orders::price(['profile' => $profile, 'service_rate' => 'distance', 'row' => null, 'distance_meters' => 1000400]);
 })->throws(RatingFailed::class, 'extended-service-rates.rating.distance-too-long');
@@ -285,15 +285,15 @@ test(
             ->toThrow(RatingFailed::class, 'extended-service-rates.rating.' . $key);
     },
 )->with([
-    'disabled in the profile'  => [['service_rates.0.enabled' => false], [], 'tiered', 'service-rate-disabled'],
-    'disabled by an override'  => [[], ['service_rates.tiered.enabled' => false], 'tiered', 'service-rate-disabled'],
-    'not in the allowed list'  => [[], ['allowed_service_rates' => ['distance']], 'tiered', 'service-rate-not-allowed'],
+    'disabled in the profile'  => [['rating_methods.0.enabled' => false], [], 'tiered', 'service-rate-disabled'],
+    'disabled by an override'  => [[], ['rating_methods.tiered.enabled' => false], 'tiered', 'service-rate-disabled'],
+    'not in the allowed list'  => [[], ['allowed_rating_methods' => ['distance']], 'tiered', 'service-rate-not-allowed'],
 ]);
 
 test('an override can enable a service rate the profile disables', function () {
-    $profile = Profiles::set($this->profile, 'service_rates.0.enabled', false);
+    $profile = Profiles::set($this->profile, 'rating_methods.0.enabled', false);
 
-    $quote = Orders::price(['profile' => $profile, 'overrides' => ['service_rates.tiered.enabled' => true]]);
+    $quote = Orders::price(['profile' => $profile, 'overrides' => ['rating_methods.tiered.enabled' => true]]);
 
     expect($quote->total())->toBe(2700);
 });

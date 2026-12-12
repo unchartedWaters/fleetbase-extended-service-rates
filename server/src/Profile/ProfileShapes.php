@@ -39,7 +39,7 @@ final class ProfileShapes
             'entity_types'            => S::listOf(S::type('raw'), 1, 20),
             'default_entity_type'     => S::type('key'),
             'rate_structures'         => S::optional(S::listOf(S::object(self::rateStructure()), 0, 10), []),
-            'service_rates'           => S::listOf(S::type('raw'), 1, 20),
+            'rating_methods'           => S::listOf(S::type('raw'), 1, 20),
             'fees'                    => S::optional(S::listOf(S::type('raw'), 0, 50), []),
             'subtotal_fees'           => S::optional(S::listOf(S::type('raw'), 0, 50), []),
             'manual_charges'          => S::optional(S::listOf(S::object(self::manualCharge()), 0, 20), []),

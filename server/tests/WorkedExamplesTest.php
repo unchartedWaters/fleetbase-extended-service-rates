@@ -65,7 +65,7 @@ test('a customer override replaces one global value', function () {
         'service_rate'    => 'distance',
         'row'             => null,
         'distance_meters' => 15000,
-        'overrides'       => ['service_rates.distance.per_meter.rate' => 160],
+        'overrides'       => ['rating_methods.distance.per_meter.rate' => 160],
     ]);
 
     expect(Orders::lines($quote))->toBe([

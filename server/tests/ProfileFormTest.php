@@ -63,7 +63,7 @@ function formSamples(): array
             'columns' => [['key' => 'code', 'type' => 'text', 'required' => true]],
             'row_key' => ['code'],
         ]),
-        'tiers service rate'    => $sample('service_rates', 'service_rate', 'tiers', $rate + [
+        'tiers service rate'    => $sample('rating_methods', 'service_rate', 'tiers', $rate + [
             'rate_structure' => 'rows',
             'method'         => 'tiers',
             'tiers'          => [
@@ -71,7 +71,7 @@ function formSamples(): array
                 ['up_to' => null, 'price' => ['value' => 100]],
             ],
         ]),
-        'per meter service rate' => $sample('service_rates', 'service_rate', 'per_meter', $rate + [
+        'per meter service rate' => $sample('rating_methods', 'service_rate', 'per_meter', $rate + [
             'rate_structure' => null,
             'method'         => 'per_meter',
             'per_meter'      => [
@@ -82,7 +82,7 @@ function formSamples(): array
                 'rounding'         => 'up',
             ],
         ]),
-        'fixed service rate'    => $sample('service_rates', 'service_rate', 'fixed_rate', $rate + [
+        'fixed service rate'    => $sample('rating_methods', 'service_rate', 'fixed_rate', $rate + [
             'rate_structure' => null,
             'method'         => 'fixed_rate',
             'fixed_rate'     => ['amount' => ['value' => 100]],
@@ -314,7 +314,7 @@ test('every ref and kind the form names exists', function () {
     $spec  = ProfileForm::spec();
     $refs  = [
         'products', 'entity_types', 'rate_structures', 'columns', 'text_columns', 'money_columns',
-        'integer_columns', 'attributes', 'choices', 'holiday_lists', 'service_rates',
+        'integer_columns', 'attributes', 'choices', 'holiday_lists', 'rating_methods',
     ];
     $check = function (array $field) use ($spec, $refs, &$check): void {
         if (isset($field['ref'])) {

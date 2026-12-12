@@ -56,7 +56,7 @@ final class BillingCode
     public static function ratesByColumn(array $profile, string $table): array
     {
         $rates = [];
-        foreach (R::items($profile['service_rates'] ?? []) as $rate) {
+        foreach (R::items($profile['rating_methods'] ?? []) as $rate) {
             $column = $rate['billing_code_column'] ?? null;
             $usable = ($rate['rate_structure'] ?? null) === $table && ($rate['enabled'] ?? true) !== false;
             if (is_string($column) && $usable) {

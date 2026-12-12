@@ -69,7 +69,7 @@ final class ProfileValidator
         $parts   = [
             'attributes'    => $shapes->attribute(...),
             'entity_types'  => $shapes->entityType(...),
-            'service_rates' => $shapes->serviceRate(...),
+            'rating_methods' => $shapes->serviceRate(...),
             'fees'          => $shapes->fee(...),
             'subtotal_fees' => $shapes->subtotalFee(...),
         ];

@@ -209,10 +209,10 @@ module('Integration | Component | rating/quote-preview', (hooks) => {
     });
 
     test('with one rate method it is chosen, and with several the button says why it waits', async function (assert) {
-        this.definition = { ...this.definition, service_rates: [this.definition.service_rates[0]] };
+        this.definition = { ...this.definition, rating_methods: [this.definition.rating_methods[0]] };
         await render(hbs`<Rating::QuotePreview @profile={{this.profile}} @definition={{this.definition}} @customers={{this.customers}} @onPrice={{this.price}} />`);
 
-        assert.dom('[data-test-service-rate]').hasValue(this.definition.service_rates[0].key);
+        assert.dom('[data-test-service-rate]').hasValue(this.definition.rating_methods[0].key);
         assert.dom('[data-test-price-hint]').doesNotExist();
 
         this.definition = fixture('profile').version.definition;

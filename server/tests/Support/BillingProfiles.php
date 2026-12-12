@@ -21,7 +21,7 @@ final class BillingProfiles
             'key'  => 'billing_code',
             'type' => 'text',
         ]);
-        $profile = Profiles::set($profile, 'service_rates.0.billing_code_column', 'billing_code');
+        $profile = Profiles::set($profile, 'rating_methods.0.billing_code_column', 'billing_code');
         if ($subtotalFees === false) {
             foreach ([0, 1, 2] as $index) {
                 $profile = Profiles::set($profile, "subtotal_fees.$index.enabled", false);

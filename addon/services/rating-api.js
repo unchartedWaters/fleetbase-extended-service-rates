@@ -63,7 +63,7 @@ export default class RatingApiService extends Service {
         holidays: (country, region, years) => this.get(`admin/holiday-calendars/${this.segment(country)}`, { region, years: years.join(',') }),
     };
 
-    // The order form's inputs (GET admin/order-form-options): { enabled, service_rates: [{ key, name }],
+    // The order form's inputs (GET admin/order-form-options): { enabled, rating_methods: [{ key, name }],
     // rows: [{ uuid, label }] (the customer's rate-list rows, empty without a customer or rows),
     // attributes: [{ key, label, type }] }.
     orderFormOptions(customerUuid) {
