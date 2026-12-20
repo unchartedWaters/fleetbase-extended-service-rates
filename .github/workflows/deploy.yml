@@ -173,7 +173,7 @@ jobs:
       # and follows the registry checks. The CLI is built from this commit of its repository
       # (release/v2.0.0) until @fleetbase/cli 2 is on npm.
       - name: Publish to the Fleetbase registry
-        uses: fleetbase/fleetbase-cli/action@95e7132b7759cfb24d7e0cd7be45128fc0c70e7d # release/v2.0.0
+        uses: fleetbase/fleetbase-cli/action@578c53230fd4f57c88b75cc73e78394b35dd39b5 # release/v2.0.0
         with:
           cli-version: source
           node-version: ''
