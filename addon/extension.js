@@ -48,7 +48,7 @@ export default {
         universe.getService('universe/resource-view-service')?.registerTableAction?.(
             'fleet-ops',
             'service-rate',
-            new ActionButton({ id: 'extended-service-rates', text: 'Quantity tiered rate', icon: 'tags' })
+            new ActionButton({ id: 'extended-service-rates', text: 'Per Package rate', icon: 'tags' })
                 .withPermission('fleet-ops update service-rate')
                 .withHandler(({ owner }) => owner.lookup('service:host-router').transitionTo(ROOT))
         );
