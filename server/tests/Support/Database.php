@@ -169,11 +169,18 @@ final class Database
             $table->string('company_uuid', 191)->nullable();
             $table->string('name')->nullable();
         });
+        Schema::create('order_configs', static function (Blueprint $table): void {
+            $table->string('uuid', 191)->unique();
+            $table->string('company_uuid', 191)->nullable();
+            $table->json('meta')->nullable();
+        });
         Schema::create('orders', static function (Blueprint $table): void {
             $table->string('uuid', 191)->unique();
             $table->string('company_uuid', 191)->nullable();
             $table->string('customer_uuid', 191)->nullable();
             $table->string('customer_type', 191)->nullable();
+            $table->string('status', 191)->nullable();
+            $table->string('order_config_uuid', 191)->nullable();
             $table->timestamp('scheduled_at')->nullable();
             $table->timestamp('created_at')->nullable();
             $table->timestamp('deleted_at')->nullable();

@@ -59,14 +59,18 @@ final class OrderPricer implements QuotePricer
                 }
                 $serviceRate = $rates[0]['key'];
             }
-            $result = (new Preview($company, $clock))->priceFor($profile, $choice->customer, new PreviewInput([
+            $charges = self::stored($company, $subject->orderUuid);
+            $result  = (new Preview($company, $clock))->priceFor($profile, $choice->customer, new PreviewInput([
                 'service_rate'    => $serviceRate,
                 'row'             => $subject->inputs['row'] ?? null,
                 'attributes'      => $subject->inputs['attributes'] ?? [],
                 'pickup_at'       => $pickup->format(\DATE_ATOM),
                 'distance_meters' => $subject->distanceMeters,
                 'entities'        => $subject->entities,
-            ]), self::stored($company, $subject->orderUuid));
+            ]), array_map(
+                static fn (ManualCharge $charge): ManualChargeInput => ManualChargeInput::added($charge->charge_key, $charge->product, $charge->line_name, $charge->amount),
+                $charges,
+            ));
         } catch (AdminRefused $refused) {
             $problems = $refused->body['problems'] ?? null;
             $first    = is_array($problems) && is_array($problems[0] ?? null) ? $problems[0] : [];
@@ -88,6 +92,7 @@ final class OrderPricer implements QuotePricer
         return [
             'status'  => 'priced',
             'quote'   => $result['quote'],
+            'charges' => array_map(static fn (ManualCharge $charge): string => $charge->uuid, $charges),
             'profile' => $profile->key,
             'version' => $profile->current_version,
             'inputs'  => [
@@ -105,7 +110,7 @@ final class OrderPricer implements QuotePricer
     /**
      * The charges on the order that aren't removed, in the order they were added, billed as stored.
      *
-     * @return list<ManualChargeInput>
+     * @return list<ManualCharge>
      */
     private static function stored(string $company, ?string $orderUuid): array
     {
@@ -115,10 +120,7 @@ final class OrderPricer implements QuotePricer
         $query = ManualCharge::ofCompany($company)->where('order_uuid', $orderUuid);
         $query->getQuery()->whereNull('removed_at')->orderBy('added_at')->orderBy('uuid');
 
-        return array_map(
-            static fn (ManualCharge $charge): ManualChargeInput => ManualChargeInput::added($charge->charge_key, $charge->product, $charge->line_name, $charge->amount),
-            ManualCharge::listOf($query),
-        );
+        return ManualCharge::listOf($query);
     }
 
     /** @return array<string, mixed> */

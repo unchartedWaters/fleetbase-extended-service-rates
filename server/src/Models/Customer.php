@@ -14,6 +14,7 @@ use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
  * @property string                          $customer_uuid
  * @property string|null                     $profile_uuid
  * @property array<string, mixed>|null       $overrides
+ * @property string|null                     $billing_schedule set: billed by the period, not per order
  * @property int|null                        $checked_version
  * @property list<array<string, mixed>>|null $problems
  * @property array<mixed>|null               $meta
@@ -31,6 +32,7 @@ final class Customer extends RatingModel
         'customer_uuid',
         'profile_uuid',
         'overrides',
+        'billing_schedule',
         'checked_version',
         'problems',
         'meta',

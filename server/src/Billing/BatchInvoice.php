@@ -8,6 +8,8 @@ namespace Fleetbase\ExtendedServiceRates\Billing;
  * code, name and unit amount match; a percentage or subtotal fee becomes one line holding the sum of
  * what each shipment was charged.
  *
+ * Charges are manual charges not yet billed, one line each, taken the same way.
+ *
  * Pass only shipments not yet billed. One dated before this period (finished late) is billed now;
  * one dated after it waits. `shipments` says which ones were taken, so they can be marked billed.
  */
@@ -16,6 +18,7 @@ final class BatchInvoice
     /**
      * @param list<array{billing_code: string, name: string, quantity: int, unit_amount: int, amount: int}> $lines
      * @param list<string>                                                                                  $shipments
+     * @param list<string>                                                                                  $charges
      */
     private function __construct(
         public readonly BillingPeriod $period,
@@ -23,6 +26,7 @@ final class BatchInvoice
         public readonly array $lines,
         public readonly int $total,
         public readonly array $shipments,
+        public readonly array $charges,
     ) {
     }
 
@@ -30,26 +34,32 @@ final class BatchInvoice
      * @param list<array{id: string, at: \DateTimeInterface, currency: string, lines: list<array{billing_code: string, name: string, quantity: int, unit_amount: int, sources: list<string>}>}> $shipments
      * @param list<array{billing_code: string, name: string, amount: int}>                                                                                                                      $fixedFees
      * @param string|null                                                                                                                                                                       $currency  the fixed fees' currency
+     * @param list<array{id: string, at: \DateTimeInterface, currency: string, lines: list<array{billing_code: string, name: string, quantity: int, unit_amount: int, sources: list<string>}>}> $charges
      */
-    public static function build(BillingPeriod $period, array $shipments, array $fixedFees = [], ?string $currency = null): self
+    public static function build(BillingPeriod $period, array $shipments, array $fixedFees = [], ?string $currency = null, array $charges = []): self
     {
         if ($fixedFees !== [] && $currency === null) {
             throw new \InvalidArgumentException('Fixed fees need their currency.');
         }
         $lines = [];
         $taken = [];
-        foreach ($shipments as $shipment) {
+        $added = [];
+        foreach ([...$shipments, ...$charges] as $position => $shipment) {
             if ($shipment['at'] >= $period->end) {
                 continue;
             }
-            if (isset($taken[$shipment['id']])) {
+            if (isset($taken[$shipment['id']]) || isset($added[$shipment['id']])) {
                 throw new \InvalidArgumentException("Shipment {$shipment['id']} was passed twice.");
             }
             $currency ??= $shipment['currency'];
             if ($shipment['currency'] !== $currency) {
                 throw new \InvalidArgumentException('One invoice cannot mix currencies.');
             }
-            $taken[$shipment['id']] = $shipment['id'];
+            if ($position < count($shipments)) {
+                $taken[$shipment['id']] = $shipment['id'];
+            } else {
+                $added[$shipment['id']] = $shipment['id'];
+            }
 
             foreach ($shipment['lines'] as $line) {
                 self::wholeNumber($line['quantity']);
@@ -73,7 +83,7 @@ final class BatchInvoice
             $lines[] = ['billing_code' => $fee['billing_code'], 'name' => $fee['name'], 'quantity' => 1, 'unit_amount' => $fee['amount'], 'amount' => $fee['amount']];
         }
 
-        return new self($period, $currency, $lines, array_sum(array_column($lines, 'amount')), array_values($taken));
+        return new self($period, $currency, $lines, array_sum(array_column($lines, 'amount')), array_values($taken), array_values($added));
     }
 
     private static function wholeNumber(mixed $value): void

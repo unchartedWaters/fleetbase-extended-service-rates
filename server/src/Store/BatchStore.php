@@ -3,9 +3,14 @@
 namespace Fleetbase\ExtendedServiceRates\Store;
 
 use Fleetbase\ExtendedServiceRates\Billing\BatchInvoice;
+use Fleetbase\ExtendedServiceRates\Billing\BillingPeriod;
 use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
 use Fleetbase\ExtendedServiceRates\Models\Batch;
 use Fleetbase\ExtendedServiceRates\Models\BatchShipment;
+use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
+use Fleetbase\ExtendedServiceRates\Models\OrderRating;
+use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Illuminate\Support\Facades\Config;
 
 /**
  * Bills a batch once: it records the period and its orders and makes the draft invoice in one
@@ -39,6 +44,76 @@ final class BatchStore
         }
 
         return array_values(array_diff($orders, $billed));
+    }
+
+    /**
+     * What the customer has waiting for this period: completed orders priced for batch billing, and
+     * manual charges added to them since, both not yet billed. Give these to BatchInvoice::build.
+     *
+     * @return array{shipments: list<array{id: string, at: \DateTimeImmutable, currency: string, lines: list<array{billing_code: string, name: string, quantity: int, unit_amount: int, sources: list<string>}>}>, charges: list<array{id: string, at: \DateTimeImmutable, currency: string, lines: list<array{billing_code: string, name: string, quantity: int, unit_amount: int, sources: list<string>}>}>}
+     */
+    public function collect(string $customer, BillingPeriod $period): array
+    {
+        $company = $this->context->company;
+        $orders  = [];
+        $table   = Config::get('extended-service-rates.orders_table', 'orders');
+        $found   = $this->context->connection()->table(is_string($table) ? $table : 'orders')
+            ->where('company_uuid', $company)->where('customer_uuid', $customer)
+            ->whereNull('deleted_at')->orderBy('uuid')->get(['uuid', 'status', 'order_config_uuid', 'scheduled_at', 'created_at']);
+        $completed = $this->completedStatuses();
+        foreach ($found as $order) {
+            $at = $this->localTime($order->scheduled_at ?? $order->created_at);
+            if ($at < $period->end && in_array($order->status, ['completed', $completed[self::text($order->order_config_uuid)] ?? 'completed'], true)) {
+                $orders[self::text($order->uuid)] = $at;
+            }
+        }
+        $query = OrderRating::ofCompany($company)->where('status', OrderRating::PRICED);
+        $query->getQuery()->whereIn('order_uuid', array_keys($orders))->whereNotNull('batch_lines')->orderBy('order_uuid');
+        $ratings = [];
+        foreach (OrderRating::listOf($query) as $rating) {
+            $ratings[$rating->order_uuid] = $rating;
+        }
+
+        $query = ManualCharge::ofCompany($company);
+        $query->getQuery()->whereIn('order_uuid', array_keys($ratings))->orderBy('added_at')->orderBy('uuid');
+        $charges = ManualCharge::listOf($query);
+
+        $shipments = [];
+        foreach ($this->unbilled(array_keys($ratings)) as $order) {
+            // Invoiced on its own since it was priced (its quote was bought by hand): not billed twice.
+            if ($this->invoices?->invoiced($company, $order) === true) {
+                continue;
+            }
+            $rating      = $ratings[$order];
+            $shipments[] = [
+                'id'       => $order,
+                'at'       => $orders[$order],
+                'currency' => (string) $rating->currency,
+                'lines'    => self::withoutRemoved($rating, $charges),
+            ];
+        }
+
+        $late = [];
+        foreach ($charges as $charge) {
+            $rating = $ratings[$charge->order_uuid];
+            if ($charge->removed_at !== null || in_array($charge->uuid, $rating->priced_charges ?? [], true) || !$this->free($charge)) {
+                continue;
+            }
+            $late[] = [
+                'id'       => $charge->uuid,
+                'at'       => max($this->localTime($charge->added_at), $orders[$charge->order_uuid]),
+                'currency' => (string) $rating->currency,
+                'lines'    => [[
+                    'billing_code' => $this->billingCode($charge),
+                    'name'         => $charge->line_name,
+                    'quantity'     => 1,
+                    'unit_amount'  => $charge->amount,
+                    'sources'      => ['manual_charge:' . $charge->charge_key],
+                ]],
+            ];
+        }
+
+        return ['shipments' => $shipments, 'charges' => $late];
     }
 
     /**
@@ -76,9 +151,19 @@ final class BatchStore
             foreach ($this->holding($invoice->shipments) as $shipment) {
                 $conflicts[] = $shipment->batch_uuid;
             }
+            foreach ($invoice->charges as $charge) {
+                $billed = $this->charge($charge, $customer)->invoice_uuid;
+                if ($billed !== null) {
+                    $found = Batch::firstOf(Batch::ofCompany($company)->where('invoice_uuid', $billed));
+                    if ($found === null || $this->live($found->uuid)) {
+                        throw StoreRefused::refuse('batch-charge-billed');
+                    }
+                    $conflicts[] = $found->uuid;
+                }
+            }
             foreach (array_unique($conflicts) as $batch) {
                 if (!$this->live($batch)) {
-                    Batch::ofCompany($company)->whereKey($batch)->delete();
+                    $this->release($batch);
                 }
             }
             foreach ($invoice->shipments as $order) {
@@ -101,6 +186,19 @@ final class BatchStore
             $last  = $invoice->period->end->modify('-1 day')->format('Y-m-d');
             $uuid  = $invoices->openBatch($company, $customer, $customerType, (string) $invoice->currency, "Services from $start to $last", $invoice->lines);
             $batch->fill(['invoice_uuid' => $uuid])->save();
+            foreach ($this->pricedCharges($invoice->shipments) as $charge) {
+                // Billed inside the order's price, so it can't be removed any more.
+                ManualCharge::ofCompany($company)->whereKey($charge)->whereNull('invoice_uuid')->whereNull('removed_at')
+                    ->update(['invoice_uuid' => $uuid]);
+            }
+            foreach ($invoice->charges as $charge) {
+                // A charge never changes once saved, except for removal and this claim.
+                $claimed = ManualCharge::ofCompany($company)->whereKey($charge)->whereNull('invoice_uuid')->whereNull('removed_at')
+                    ->update(['invoice_uuid' => $uuid]);
+                if ($claimed !== 1) {
+                    throw StoreRefused::refuse('batch-charge-billed');
+                }
+            }
 
             return $uuid;
         });
@@ -118,6 +216,143 @@ final class BatchStore
         if ($this->invoices?->invoiced($this->context->company, $order) === true) {
             throw StoreRefused::refuse('batch-order-invoiced', ['order' => $order]);
         }
+    }
+
+    /** The charge, when it is on one of this customer's orders and not removed. */
+    private function charge(string $uuid, string $customer): ManualCharge
+    {
+        $charge = ManualCharge::firstOf(ManualCharge::ofCompany($this->context->company)->whereKey($uuid));
+        if ($charge === null || $charge->removed_at !== null || $this->customerOf($charge->order_uuid) !== $customer) {
+            throw StoreRefused::refuse('batch-charge-billed');
+        }
+
+        return $charge;
+    }
+
+    /**
+     * Forgets the batch behind this invoice, if the invoice was voided or deleted, so its charges can
+     * be corrected.
+     */
+    public function releaseVoided(string $invoice): void
+    {
+        $batch = Batch::firstOf(Batch::ofCompany($this->context->company)->where('invoice_uuid', $invoice));
+        if ($batch !== null && !$this->live($batch->uuid)) {
+            $this->context->transaction(fn () => $this->release($batch->uuid));
+        }
+    }
+
+    /**
+     * @param list<string> $orders
+     *
+     * @return list<string> the manual charges priced into these orders
+     */
+    private function pricedCharges(array $orders): array
+    {
+        $query = OrderRating::ofCompany($this->context->company);
+        $query->getQuery()->whereIn('order_uuid', $orders);
+
+        return array_merge([], ...array_map(static fn (OrderRating $rating): array => $rating->priced_charges ?? [], OrderRating::listOf($query)));
+    }
+
+    /**
+     * The status each order config completes with, when it names its own.
+     *
+     * @return array<string, string>
+     */
+    private function completedStatuses(): array
+    {
+        $statuses = [];
+        foreach ($this->context->connection()->table('order_configs')->where('company_uuid', $this->context->company)->get(['uuid', 'meta']) as $config) {
+            $meta = json_decode(self::text($config->meta), true);
+            $code = is_array($meta) && is_array($meta['lifecycle'] ?? null) ? ($meta['lifecycle']['completed'] ?? null) : null;
+            if (is_string($code) && $code !== '') {
+                $statuses[self::text($config->uuid)] = $code;
+            }
+        }
+
+        return $statuses;
+    }
+
+    /** A stored time, read in the application's time zone, as manual charges are. */
+    private function localTime(mixed $stored): \DateTimeImmutable
+    {
+        $zone = Config::get('app.timezone', 'UTC');
+
+        return new \DateTimeImmutable(self::text($stored), new \DateTimeZone(is_string($zone) ? $zone : 'UTC'));
+    }
+
+    private function customerOf(string $order): mixed
+    {
+        $row = $this->context->order($order);
+
+        return $row->customer_uuid ?? null;
+    }
+
+    private static function text(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
+    }
+
+    /** Not billed, or billed by a batch whose invoice was voided or deleted. */
+    private function free(ManualCharge $charge): bool
+    {
+        if ($charge->invoice_uuid === null) {
+            return true;
+        }
+        $batch = Batch::firstOf(Batch::ofCompany($this->context->company)->where('invoice_uuid', $charge->invoice_uuid));
+
+        return $batch !== null && !$this->live($batch->uuid);
+    }
+
+    /** Forgets a batch whose invoice is gone, so its orders and charges wait again. */
+    private function release(string $batch): void
+    {
+        $company = $this->context->company;
+        $invoice = Batch::firstOf(Batch::ofCompany($company)->whereKey($batch))?->invoice_uuid;
+        if ($invoice !== null) {
+            ManualCharge::ofCompany($company)->where('invoice_uuid', $invoice)->update(['invoice_uuid' => null]);
+        }
+        Batch::ofCompany($company)->whereKey($batch)->delete();
+    }
+
+    /**
+     * The order's price without the charges that were priced into it and removed since. A percentage
+     * fee worked out on top of one stays as priced.
+     *
+     * @param list<ManualCharge> $charges
+     *
+     * @return list<array{billing_code: string, name: string, quantity: int, unit_amount: int, sources: list<string>}>
+     */
+    private static function withoutRemoved(OrderRating $rating, array $charges): array
+    {
+        $lines = $rating->batch_lines ?? [];
+        foreach ($charges as $charge) {
+            if ($charge->order_uuid !== $rating->order_uuid || $charge->removed_at === null || !in_array($charge->uuid, $rating->priced_charges ?? [], true)) {
+                continue;
+            }
+            foreach ($lines as $position => $line) {
+                if ($line['unit_amount'] === $charge->amount && $line['quantity'] > 0 && in_array('manual_charge:' . $charge->charge_key, $line['sources'], true)) {
+                    $lines[$position]['quantity']--;
+                    break;
+                }
+            }
+        }
+
+        return array_values(array_filter($lines, static fn (array $line): bool => $line['quantity'] > 0));
+    }
+
+    /** The code a charge bills under: its definition's own, else its product's. */
+    private function billingCode(ManualCharge $charge): string
+    {
+        $version = ProfileVersion::firstOf(ProfileVersion::ofCompany($this->context->company)->whereKey($charge->profile_version_uuid));
+        $known   = $version?->definition['manual_charges'] ?? [];
+        foreach (is_array($known) ? $known : [] as $definition) {
+            if (is_array($definition) && ($definition['key'] ?? null) === $charge->charge_key && is_string($definition['code'] ?? null)) {
+                return $definition['code'];
+            }
+        }
+
+        return $charge->product;
     }
 
     /**

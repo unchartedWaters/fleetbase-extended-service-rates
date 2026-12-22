@@ -12,7 +12,8 @@ namespace Fleetbase\ExtendedServiceRates\Orders;
 final class RequiredColumns
 {
     public const TABLES = [
-        'orders'               => ['uuid', 'public_id', 'company_uuid', 'customer_uuid', 'customer_type', 'purchase_rate_uuid', 'payload_uuid', 'distance', 'meta', 'scheduled_at', 'created_at', 'deleted_at'],
+        'order_configs'        => ['uuid', 'company_uuid', 'meta'],
+        'orders'               => ['uuid', 'status', 'order_config_uuid', 'public_id', 'company_uuid', 'customer_uuid', 'customer_type', 'purchase_rate_uuid', 'payload_uuid', 'distance', 'meta', 'scheduled_at', 'created_at', 'deleted_at'],
         'entities'             => ['id', 'payload_uuid', 'type', 'weight', 'weight_unit', 'length', 'width', 'height', 'dimensions_unit', 'meta', 'deleted_at'],
         'contacts'             => ['uuid', 'public_id', 'company_uuid', 'type', 'name', 'deleted_at'],
         'users'                => ['uuid', 'name'],

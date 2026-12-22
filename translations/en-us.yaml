@@ -112,6 +112,7 @@ extended-service-rates:
     large-change: "{path} goes from {from} to {to}, a change of ten times or more. Money is in the currency's minor unit, such as cents, and percentages in basis points. Save it anyway if that's right."
     name-invalid: "A profile name is 1 to 255 characters."
     meta-too-large: "Metadata can be at most {max} bytes."
+    batch-charge-billed: "A charge in this batch is already billed or was removed."
     batch-negative-line: "The batch has a credit. Ledger can't bill a negative line."
     batch-no-ledger: "Ledger isn't installed, so there is nowhere to send the invoice."
     batch-not-customers-order: "Order {order} isn't this customer's order."
