@@ -112,6 +112,12 @@ extended-service-rates:
     large-change: "{path} goes from {from} to {to}, a change of ten times or more. Money is in the currency's minor unit, such as cents, and percentages in basis points. Save it anyway if that's right."
     name-invalid: "A profile name is 1 to 255 characters."
     meta-too-large: "Metadata can be at most {max} bytes."
+    batch-negative-line: "The batch has a credit. Ledger can't bill a negative line."
+    batch-no-ledger: "Ledger isn't installed, so there is nowhere to send the invoice."
+    batch-not-customers-order: "Order {order} isn't this customer's order."
+    batch-order-billed: "Order {order} is already billed."
+    batch-order-invoiced: "Order {order} already has its own invoice in Ledger."
+    batch-period-billed: "The period starting {start} overlaps one already billed for this customer."
     no-default-profile: "The company has no default profile, so a customer can't be left on it. Choose a profile."
     not-a-customer: This contact isn't one of the company's customers.
     not-found: The record wasn't found.

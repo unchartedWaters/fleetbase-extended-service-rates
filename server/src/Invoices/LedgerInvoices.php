@@ -75,6 +75,46 @@ final class LedgerInvoices implements InvoiceGateway
         return self::text(self::call($new, 'getAttribute', 'uuid'));
     }
 
+    public function openBatch(string $company, string $customer, string $customerType, string $currency, string $notes, array $lines): string
+    {
+        $new = self::call(self::call(self::instance(self::INVOICE), 'newQuery'), 'create', [
+            'company_uuid'  => $company,
+            'customer_uuid' => $customer,
+            'customer_type' => $customerType,
+            'date'          => new \DateTimeImmutable(),
+            'currency'      => $currency,
+            'status'        => 'draft',
+            'notes'         => $notes,
+        ]);
+        if (is_object($new) === false) {
+            throw new \UnexpectedValueException('Ledger made no invoice.');
+        }
+        foreach ($lines as $line) {
+            // The billing code travels in meta, for the accounting provider to pick its item from.
+            $this->line($new, $line['name'], $line['unit_amount'], $line['quantity'], ['billing_code' => $line['billing_code']]);
+        }
+        $this->settle($new);
+
+        return self::text(self::call($new, 'getAttribute', 'uuid'));
+    }
+
+    public function status(string $company, string $invoice): ?string
+    {
+        $query = self::call(self::instance(self::INVOICE), 'newQuery');
+        $query = self::call(self::call($query, 'where', 'company_uuid', $company), 'where', 'uuid', $invoice);
+        $found = self::call($query, 'first');
+
+        return is_object($found) ? self::text(self::call($found, 'getAttribute', 'status')) : null;
+    }
+
+    public function invoiced(string $company, string $order): bool
+    {
+        $query = self::call(self::instance(self::INVOICE), 'newQuery');
+        $query = self::call(self::call($query, 'where', 'company_uuid', $company), 'where', 'order_uuid', $order);
+
+        return (bool) self::call(self::call($query, 'whereNotIn', 'status', ['void', 'cancelled']), 'exists');
+    }
+
     private function newest(string $company, string $order): ?object
     {
         $query = self::call(self::instance(self::INVOICE), 'newQuery');
@@ -84,15 +124,18 @@ final class LedgerInvoices implements InvoiceGateway
         return is_object($found) ? $found : null;
     }
 
-    private function line(object $invoice, string $description, int $amount): void
+    /**
+     * @param array<string, mixed> $meta
+     */
+    private function line(object $invoice, string $description, int $unit, int $quantity = 1, array $meta = []): void
     {
         $item = self::instance(self::ITEM, [
             'invoice_uuid' => self::call($invoice, 'getAttribute', 'uuid'),
-            'description'  => $description,
-            'quantity'     => 1,
-            'unit_price'   => $amount,
+            'description'  => mb_substr($description, 0, 191),
+            'quantity'     => $quantity,
+            'unit_price'   => $unit,
             'tax_rate'     => 0,
-        ]);
+        ] + ($meta === [] ? [] : ['meta' => $meta]));
         self::call($item, 'calculateAmount');
         self::call($item, 'save');
     }

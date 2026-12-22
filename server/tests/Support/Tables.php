@@ -25,6 +25,8 @@ final class Tables
             'extended_service_rates_dated_changes',
             'extended_service_rates_settings',
             'extended_service_rates_order_ratings',
+            'extended_service_rates_batches',
+            'extended_service_rates_batch_shipments',
         ];
     }
 

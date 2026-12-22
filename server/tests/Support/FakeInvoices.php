@@ -15,7 +15,9 @@ final class FakeInvoices implements InvoiceGateway
     /**
      * @param array{uuid: string, status: string, currency: string}|null $latest
      */
-    public function __construct(private readonly ?array $latest)
+    public bool $broken = false;
+
+    public function __construct(private readonly ?array $latest = null)
     {
     }
 
@@ -34,5 +36,31 @@ final class FakeInvoices implements InvoiceGateway
         $this->calls[] = ['openNew', $order, $description, $amount, $currency];
 
         return 'new-invoice';
+    }
+
+    public function openBatch(string $company, string $customer, string $customerType, string $currency, string $notes, array $lines): string
+    {
+        if ($this->broken) {
+            throw new \RuntimeException('Ledger is down.');
+        }
+        $this->calls[] = ['openBatch', $customer, $currency, $notes, $lines];
+
+        return 'batch-invoice';
+    }
+
+    /** @var array<string, string|null> an invoice's status by uuid, null when deleted */
+    public array $statuses = ['batch-invoice' => 'draft'];
+
+    /** @var list<string> orders that have a live invoice of their own */
+    public array $invoiced = [];
+
+    public function status(string $company, string $invoice): ?string
+    {
+        return $this->statuses[$invoice] ?? null;
+    }
+
+    public function invoiced(string $company, string $order): bool
+    {
+        return in_array($order, $this->invoiced, true);
     }
 }
