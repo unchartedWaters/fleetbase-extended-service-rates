@@ -167,7 +167,9 @@ final class PriceOrder
         $order    = (new StoreContext($company))->order($orderUuid);
         $customer = $order->customer_uuid ?? null;
 
+        // Money already taken at checkout stays outside the batch, which would ask for it again.
         return is_string($customer)
+            && !$this->sink->paidAtCheckout($company, $orderUuid)
             && Customer::ofCompany($company)->where('customer_uuid', $customer)->whereNotNull('billing_schedule')->exists();
     }
 

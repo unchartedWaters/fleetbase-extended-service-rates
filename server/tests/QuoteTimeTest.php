@@ -66,6 +66,11 @@ function quoteFakes(array $result): object
                     return null;
                 }
 
+                public function paidAtCheckout(string $company, string $orderUuid): bool
+                {
+                    return false;
+                }
+
                 public function exists(string $company, string $quoteUuid): bool
                 {
                     return true;

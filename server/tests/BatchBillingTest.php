@@ -284,3 +284,16 @@ test('a batch customer\'s order that already bought a quote is still priced for 
 
     expect($row->batch_lines)->not->toBeNull()->and(FleetOpsDoubles::ORDER::$purchases)->toBe([]);
 });
+
+// The customer portal takes payment first: that purchase rate keeps the Stripe session, and creating
+// the order then buys the same quote again, with a draft invoice that says nothing about the payment.
+test('an order paid at checkout is not billed a second time by the batch', function () {
+    foreach (['paid' => '{"stripe_checkout_session_id":"cs_1"}', 'of-the-order' => null] as $uuid => $meta) {
+        Capsule::table('purchase_rates')->insert(['uuid' => $uuid, 'company_uuid' => $this->company, 'service_quote_uuid' => 'q', 'meta' => $meta]);
+    }
+    FleetOpsDoubles::ORDER::query()->where('uuid', $this->order)->update(['purchase_rate_uuid' => 'of-the-order']);
+
+    $row = ($this->price)();
+
+    expect($row->batch_lines)->toBeNull()->and($this->ledger->calls)->toBe([])->and(invoiceFor($this)->lines)->toBe([]);
+});

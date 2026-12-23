@@ -66,6 +66,7 @@ final class FleetOpsDoubles
             $table->string('uuid', 191)->nullable();
             $table->string('company_uuid', 191)->nullable();
             $table->string('service_quote_uuid', 191)->nullable();
+            $table->json('meta')->nullable();
         });
         Schema::create('service_quote_items', static function (Blueprint $table): void {
             $table->increments('id');
