@@ -188,3 +188,15 @@ test('the charges stored on an order are billed with its price, but not removed 
         ->and(array_column($result['quote']['lines'], 'name'))->not->toContain('Gone')
         ->and(array_column($result['quote']['lines'], 'name'))->not->toContain('Elsewhere');
 });
+
+test('the price says when its customer is billed by the period', function () {
+    Subjects::settings('a', Stores::profile('a')->uuid);
+    $customer = Stores::customer('a', Stores::profileOf('a'));
+    $subject  = Subjects::subject('a', ['customerUuid' => Database::customer('a'), 'customerIsContact' => true]);
+
+    expect(pricer()->price($subject)['batch'])->toBeFalse();
+
+    Customer::ofCompany(Database::company('a'))->whereKey($customer->uuid)->update(['billing_schedule' => 'monthly']);
+
+    expect(pricer()->price($subject)['batch'])->toBeTrue();
+});

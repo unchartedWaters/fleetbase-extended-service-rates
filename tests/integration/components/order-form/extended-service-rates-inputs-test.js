@@ -78,13 +78,62 @@ module('Integration | Component | order-form/extended-service-rates-inputs', (ho
 
         assert.deepEqual(this.calls, ['c1']);
         assert.dom('[data-test-esr-row]').exists();
-        assert.strictEqual(this.order.meta.extended_service_rates, undefined, 'no service rate chosen yet');
+        assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: null, row: null, attributes: {}, customer: 'c1' }, 'the customer travels before a rate method is chosen');
 
         await fillIn('[data-test-esr-service-rate]', 'exp');
         await fillIn('[data-test-esr-row]', 'row-1');
         await fillIn('input[data-test-esr-attribute="pallets"]', '3');
 
         assert.deepEqual(this.order.meta.extended_service_rates, { service_rate: 'exp', row: 'row-1', attributes: { pallets: 3 }, customer: 'c1' });
+    });
+
+    test('a new customer or rate method asks Fleet-Ops for its quotes again, because Fleet-Ops does not', async function (assert) {
+        const reasons = [];
+        this.owner.register(
+            'service:order-creation',
+            class extends Service {
+                on() {}
+                off() {}
+                requestServiceQuoteRefresh(reason) {
+                    reasons.push([reason, this.test.order.meta.extended_service_rates?.customer]);
+                }
+                test = null;
+            }
+        );
+        this.owner.lookup('service:order-creation').test = this;
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        assert.deepEqual(reasons, [], 'not on first load');
+
+        set(this.order, 'customer_uuid', 'c2');
+        await settled();
+        await fillIn('[data-test-esr-service-rate]', 'exp');
+        await fillIn('[data-test-esr-row]', 'row-1');
+
+        assert.deepEqual(reasons, [
+            ['extended-service-rates.inputs.changed', 'c2'],
+            ['extended-service-rates.inputs.changed', 'c2'],
+        ]);
+    });
+
+    test('a company without the extension never has its quotes asked for again', async function (assert) {
+        let asked = 0;
+        this.owner.register(
+            'service:order-creation',
+            class extends Service {
+                on() {}
+                off() {}
+                requestServiceQuoteRefresh() {
+                    asked++;
+                }
+            }
+        );
+        this.options = { enabled: false, service_rates: [], rows: [], attributes: [] };
+
+        await render(hbs`<OrderForm::ExtendedServiceRatesInputs @order={{this.order}} />`);
+        set(this.order, 'customer_uuid', 'c2');
+        await settled();
+
+        assert.strictEqual(asked, 0);
     });
 
     test('the customer goes with the meta, because the quote request carries none of its own', async function (assert) {

@@ -92,6 +92,7 @@ final class OrderPricer implements QuotePricer
         return [
             'status'  => 'priced',
             'quote'   => $result['quote'],
+            'batch'   => $choice->customer?->billing_schedule !== null,
             'charges' => array_map(static fn (ManualCharge $charge): string => $charge->uuid, $charges),
             'profile' => $profile->key,
             'version' => $profile->current_version,

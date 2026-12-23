@@ -33,6 +33,7 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
 
     #load = 0;
     #priced = 0;
+    #asked = null;
 
     get failureText() {
         return refusalText(this.intl, this.failure);
@@ -148,8 +149,14 @@ export default class OrderFormExtendedServiceRatesInputsComponent extends Compon
         }
         // The quote request has no customer of its own, so the customer travels with the inputs.
         const customer = this.customerUuid ? { customer: this.customerUuid } : {};
-        const entry = this.enabled && this.serviceRate !== '' ? { service_rate: this.serviceRate, row: this.row || null, attributes: { ...this.attributes }, ...customer } : undefined;
+        const entry = this.enabled ? { service_rate: this.serviceRate || null, row: this.row || null, attributes: { ...this.attributes }, ...customer } : undefined;
         set(order.meta, 'extended_service_rates', entry);
+        // Fleet-Ops keeps its quotes across these two changes, and a batch-billed customer must not keep one to buy.
+        const asked = entry ? `${entry.customer} ${entry.service_rate}` : null;
+        if (asked && this.#asked && asked !== this.#asked) {
+            this.rules?.requestServiceQuoteRefresh?.('extended-service-rates.inputs.changed', order);
+        }
+        this.#asked = asked;
         this.requestPrices();
     }
 
