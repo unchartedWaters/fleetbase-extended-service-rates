@@ -98,6 +98,16 @@ final class LedgerInvoices implements InvoiceGateway
         return self::text(self::call($new, 'getAttribute', 'uuid'));
     }
 
+    public function voidDrafts(string $company, string $order): void
+    {
+        $query = self::call(self::instance(self::INVOICE), 'newQuery');
+        $query = self::call(self::call($query, 'where', 'company_uuid', $company), 'where', 'order_uuid', $order);
+        $found = self::call(self::call($query, 'where', 'status', 'draft'), 'get');
+        foreach (is_iterable($found) ? $found : [] as $invoice) {
+            self::call(Container::getInstance()->make(self::SERVICE), 'void', $invoice, 'Billed with the customer\'s period invoice');
+        }
+    }
+
     public function status(string $company, string $invoice): ?string
     {
         $query = self::call(self::instance(self::INVOICE), 'newQuery');

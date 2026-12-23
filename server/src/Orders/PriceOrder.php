@@ -2,6 +2,7 @@
 
 namespace Fleetbase\ExtendedServiceRates\Orders;
 
+use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\OrderRating;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
@@ -29,6 +30,7 @@ final class PriceOrder
         private readonly QuotePricer $pricer,
         private readonly QuoteSink $sink,
         ?callable $clock = null,
+        private readonly ?InvoiceGateway $invoices = null,
     ) {
         $this->clock = $clock === null
             ? static fn (): \DateTimeImmutable => new \DateTimeImmutable('now')
@@ -47,7 +49,7 @@ final class PriceOrder
         }
 
         try {
-            if ($subject->alreadyPurchased) {
+            if ($subject->alreadyPurchased && !$this->batchBilled($company, $orderUuid)) {
                 return $this->purchased($company, $orderUuid);
             }
             $result = $this->pricer->price($subject);
@@ -95,7 +97,7 @@ final class PriceOrder
 
         if ($this->batchBilled($company, $orderUuid)) {
             // No quote is bought, so Ledger makes no invoice; BatchStore bills these lines later.
-            return $this->record($company, $orderUuid, OrderRating::PRICED, [
+            $row = $this->record($company, $orderUuid, OrderRating::PRICED, [
                 'batch_lines'     => $quote['lines'] ?? [],
                 'currency'        => $quote['currency'] ?? null,
                 'priced_charges'  => $result['charges'] ?? [],
@@ -103,6 +105,15 @@ final class PriceOrder
                 'profile_version' => $version,
                 'source'          => $source,
             ]);
+            // A quote bought at order creation left a draft invoice behind. Voided only now that the
+            // lines are kept; if that fails, the order stays billed on its own and the batch skips it.
+            try {
+                $this->invoices?->voidDrafts($company, $orderUuid);
+            } catch (\Throwable $failure) {
+                Failure::log($failure, $orderUuid);
+            }
+
+            return $row;
         }
 
         /** @var OrderRating $row */

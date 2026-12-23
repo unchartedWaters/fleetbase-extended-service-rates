@@ -38,7 +38,8 @@ final class OrderPricer implements QuotePricer
         if ($profile === null) {
             return ['status' => 'skipped', 'reason' => 'no-profile'];
         }
-        if ($subject->alreadyPurchased) {
+        // A batch customer's order is priced for the batch whatever was bought: BatchGuard refuses its own invoice.
+        if ($subject->alreadyPurchased && $choice->customer?->billing_schedule === null) {
             return ['status' => 'skipped', 'reason' => 'already-purchased'];
         }
         $pickupText = $subject->scheduledAt ?? $subject->createdAt;

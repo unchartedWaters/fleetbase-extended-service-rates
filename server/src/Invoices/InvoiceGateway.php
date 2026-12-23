@@ -36,6 +36,11 @@ interface InvoiceGateway
     public function openBatch(string $company, string $customer, string $customerType, string $currency, string $notes, array $lines): string;
 
     /**
+     * Voids the order's draft invoices. Sent and paid ones are left.
+     */
+    public function voidDrafts(string $company, string $order): void;
+
+    /**
      * The invoice's status, or null when it was deleted.
      */
     public function status(string $company, string $invoice): ?string;

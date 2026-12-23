@@ -200,3 +200,11 @@ test('the price says when its customer is billed by the period', function () {
 
     expect(pricer()->price($subject)['batch'])->toBeTrue();
 });
+
+test('it prices a batch customer\'s order even when it already bought a quote', function () {
+    Subjects::settings('a', Stores::profile('a')->uuid);
+    $customer = Stores::customer('a', Stores::profileOf('a'));
+    Customer::ofCompany(Database::company('a'))->whereKey($customer->uuid)->update(['billing_schedule' => 'monthly']);
+
+    expect(pricer()->price(Subjects::subject('a', ['customerUuid' => Database::customer('a'), 'customerIsContact' => true, 'alreadyPurchased' => true]))['status'])->toBe('priced');
+});

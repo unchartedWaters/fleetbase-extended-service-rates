@@ -54,6 +54,14 @@ final class FakeInvoices implements InvoiceGateway
     /** @var list<string> orders that have a live invoice of their own */
     public array $invoiced = [];
 
+    public function voidDrafts(string $company, string $order): void
+    {
+        if ($this->broken) {
+            throw new \RuntimeException('Ledger is down.');
+        }
+        $this->calls[] = ['voidDrafts', $order];
+    }
+
     public function status(string $company, string $invoice): ?string
     {
         return $this->statuses[$invoice] ?? null;

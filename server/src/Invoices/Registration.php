@@ -12,8 +12,14 @@ final class Registration
 {
     public const ITEM_MODEL = 'Fleetbase\\Ledger\\Models\\InvoiceItem';
 
+    public const INVOICE_MODEL = 'Fleetbase\\Ledger\\Models\\Invoice';
+
     public static function register(): void
     {
+        $invoice = self::INVOICE_MODEL;
+        if (class_exists($invoice)) {
+            $invoice::creating(static fn (object $new) => BatchGuard::creating($new, LedgerInvoices::make()));
+        }
         $model = self::ITEM_MODEL;
         if (class_exists($model)) {
             $model::observe(new InvoiceItemObserver(new ItemEnricher()));

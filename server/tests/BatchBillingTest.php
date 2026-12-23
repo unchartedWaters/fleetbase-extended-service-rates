@@ -5,6 +5,8 @@ use Fleetbase\ExtendedServiceRates\Admin\Charges;
 use Fleetbase\ExtendedServiceRates\Admin\OrderRatings;
 use Fleetbase\ExtendedServiceRates\Billing\BatchInvoice;
 use Fleetbase\ExtendedServiceRates\Billing\BillingPeriod;
+use Fleetbase\ExtendedServiceRates\Invoices\BatchGuard;
+use Fleetbase\ExtendedServiceRates\Invoices\LateCharges;
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\OrderRating;
@@ -37,7 +39,7 @@ beforeEach(function () {
         Customer::ofCompany($this->company)->whereKey($this->row->uuid)->update(['billing_schedule' => $schedule]);
         $sink = new FleetOpsQuoteSink(FleetOpsDoubles::QUOTE, FleetOpsDoubles::ITEM, FleetOpsDoubles::ORDER);
 
-        return (new PriceOrder(new FleetOpsOrderSource(), FleetOpsDoubles::pricer(fn () => $this->priced), $sink))->handle($this->company, $this->order);
+        return (new PriceOrder(new FleetOpsOrderSource(), FleetOpsDoubles::pricer(fn () => $this->priced), $sink, null, $this->ledger))->handle($this->company, $this->order);
     };
     $this->store = new BatchStore($this->company, $this->ledger);
 });
@@ -99,7 +101,7 @@ test('completed orders are collected and billed once', function () {
     ($this->price)();
     $this->store->bill($this->customer, 'Contact', invoiceFor($this));
 
-    expect($this->ledger->calls[0][4][0]['amount'])->toBe(5400)
+    expect($this->ledger->calls[1][4][0]['amount'])->toBe(5400)
         ->and(invoiceFor($this, 4)->lines)->toBe([]);
 });
 
@@ -211,4 +213,74 @@ test('after the draft is voided its charge can be removed and is not billed agai
 
     (new Charges($this->company, null, $this->ledger))->remove($charge, null);
     expect(totals(invoiceFor($this)))->toBe([['Base', 2, 5400]]);
+});
+
+// The customer portal, the public API and a built-in Fleet-Ops quote all buy a quote the provisional
+// price can't stop. Each ends in a Ledger invoice for the order. That invoice is voided, or refused,
+// only once the order is safely on the batch, so an order is never left unbilled.
+function orderInvoice(object $test, array $with = []): object
+{
+    return (object) ($with + ['company_uuid' => $test->company, 'order_uuid' => $test->order, 'customer_uuid' => $test->customer]);
+}
+
+test('an order on the batch gets no new invoice of its own, however its quote was bought', function () {
+    ($this->price)();
+
+    expect(fn () => BatchGuard::creating(orderInvoice($this), $this->ledger))->toThrow(RuntimeException::class, 'billed by the period');
+});
+
+test('an order not yet on the batch is invoiced, so it cannot go unbilled', function () {
+    Customer::ofCompany($this->company)->whereKey($this->row->uuid)->update(['billing_schedule' => 'monthly']);
+
+    BatchGuard::creating(orderInvoice($this), $this->ledger);
+})->throwsNoExceptions();
+
+test('other invoices are left alone', function (string $case) {
+    ($this->price)();
+    $with = [];
+    if ($case === 'no schedule any more') {
+        Customer::ofCompany($this->company)->whereKey($this->row->uuid)->update(['billing_schedule' => null]);
+    } elseif ($case === 'the batch invoice') {
+        $with = ['order_uuid' => null];
+    } elseif ($case === 'another customer') {
+        $with = ['customer_uuid' => 'someone-else'];
+    } else {
+        $this->ledger->invoiced = [$this->order];
+    }
+
+    BatchGuard::creating(orderInvoice($this, $with), $this->ledger);
+})->with(['no schedule any more', 'the batch invoice', 'another customer', 'the order already has its own invoice'])->throwsNoExceptions();
+
+test('putting an order on the batch voids the draft invoice its purchase made', function () {
+    ($this->price)();
+
+    expect($this->ledger->calls)->toBe([['voidDrafts', $this->order]]);
+});
+
+test('an order billed on its own keeps its draft', function () {
+    ($this->price)(null);
+
+    expect($this->ledger->calls)->toBe([]);
+});
+
+test('a draft that cannot be voided leaves the order priced, to be billed on its own', function () {
+    $this->ledger->broken = true;
+
+    expect(($this->price)()->batch_lines)->not->toBeNull();
+});
+
+test('a late charge on a batch order whose draft was voided waits for the batch', function () {
+    ($this->price)();
+    $ledger = new FakeInvoices(['uuid' => 'i', 'status' => 'void', 'currency' => 'CAD']);
+
+    expect((new LateCharges($ledger))->bill($this->company, $this->order, 'Waiting', 500))->toBeNull()
+        ->and($ledger->calls)->toBe([]);
+});
+
+test('a batch customer\'s order that already bought a quote is still priced for the batch', function () {
+    FleetOpsDoubles::ORDER::query()->where('uuid', $this->order)->update(['purchase_rate_uuid' => 'bought']);
+
+    $row = ($this->price)();
+
+    expect($row->batch_lines)->not->toBeNull()->and(FleetOpsDoubles::ORDER::$purchases)->toBe([]);
 });
