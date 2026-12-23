@@ -27,6 +27,10 @@ final class LateCharges
         if ($this->gateway === null || $latest === null) {
             return null;
         }
+        // A batch order whose draft was voided has no invoice of its own: the batch bills the charge.
+        if (!$this->gateway->invoiced($company, $order) && BatchGuard::batched($company, null, $order)) {
+            return null;
+        }
         if (in_array($latest['status'], self::SETTLED, true)) {
             return $this->gateway->openNew($company, $order, $description, $amount, $latest['currency']);
         }

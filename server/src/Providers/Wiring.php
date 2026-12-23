@@ -2,6 +2,8 @@
 
 namespace Fleetbase\ExtendedServiceRates\Providers;
 
+use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
+use Fleetbase\ExtendedServiceRates\Invoices\LedgerInvoices;
 use Fleetbase\ExtendedServiceRates\Invoices\Registration as Invoices;
 use Fleetbase\ExtendedServiceRates\Orders\FleetOpsOrderSource;
 use Fleetbase\ExtendedServiceRates\Orders\FleetOpsQuoteSink;
@@ -22,6 +24,8 @@ final class Wiring
         $app->bind(OrderSource::class, FleetOpsOrderSource::class);
         $app->bind(QuotePricer::class, OrderPricer::class);
         $app->bind(QuoteSink::class, FleetOpsQuoteSink::class);
+        // null without Ledger
+        $app->bind(InvoiceGateway::class, static fn () => LedgerInvoices::make());
     }
 
     public static function boot(Dispatcher $events): void

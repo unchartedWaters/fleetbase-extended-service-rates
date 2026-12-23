@@ -118,6 +118,16 @@ final class FleetOpsQuoteSink implements QuoteSink
         ];
     }
 
+    public function paidAtCheckout(string $company, string $orderUuid): bool
+    {
+        $connection = $this->model($this->orderClass)::query()->getConnection();
+        $rate       = $connection->table('orders')->where('uuid', $orderUuid)->where('company_uuid', $company)->value('purchase_rate_uuid');
+        $quote      = is_string($rate) && $rate !== '' ? $connection->table('purchase_rates')->where('uuid', $rate)->where('company_uuid', $company)->value('service_quote_uuid') : null;
+
+        // The paid rate is another one than the order's: Fleet-Ops buys the quote again for the order
+        return is_string($quote) && $connection->table('purchase_rates')->where('company_uuid', $company)->where('service_quote_uuid', $quote)->whereNotNull('meta->stripe_checkout_session_id')->exists();
+    }
+
     public function exists(string $company, string $quoteUuid): bool
     {
         return $this->model($this->quoteClass)::query()->withoutGlobalScopes()

@@ -66,6 +66,11 @@ function quoteFakes(array $result): object
                     return null;
                 }
 
+                public function paidAtCheckout(string $company, string $orderUuid): bool
+                {
+                    return false;
+                }
+
                 public function exists(string $company, string $quoteUuid): bool
                 {
                     return true;
@@ -316,4 +321,32 @@ test('a request with no scheduled time is priced as if picked up now', function 
 
     expect($subject->scheduledAt)->toBeNull()
         ->and(new DateTimeImmutable($subject->createdAt, new DateTimeZone('UTC')))->toBeGreaterThan($before);
+});
+
+// A batch-billed customer's price is shown, but no quote is stored, so there is nothing to buy and
+// Ledger makes no invoice for the order: Fleet-Ops finds no quote for the id and buys none.
+const BATCH_PRICED = ['status' => 'priced', 'batch' => true, 'quote' => ['currency' => 'CAD', 'total' => 1500, 'lines' => [['name' => 'Base', 'billing_code' => 'base', 'quantity' => 3, 'unit_amount' => 500]]], 'profile' => 'p', 'version' => 3, 'source' => []];
+
+test('a batch customer gets a provisional price in the console and no stored quote', function () {
+    $fakes = quoteFakes(BATCH_PRICED);
+    $body  = json_decode(runQuote($fakes, quoteRequest(), 'internal', BUILTIN)->getContent());
+
+    expect($fakes->created)->toBe([])
+        ->and($body)->toHaveCount(2)
+        ->and($body[1]->uuid)->toMatch('/^[0-9a-f-]{36}$/')
+        ->and($body[1]->public_id)->toBe('Provisional')
+        ->and($body[1]->service_rate_name)->toBe('Extended Service Rates, billed by the period')
+        ->and($body[1]->amount)->toBe(1500)
+        ->and($body[1]->currency)->toBe('CAD')
+        ->and($body[1]->items)->toEqual([(object) ['details' => 'Base', 'amount' => 1500, 'code' => 'base']]);
+});
+
+test('a batch customer\'s price in the public API has no id to order with', function () {
+    $fakes = quoteFakes(BATCH_PRICED);
+    $body  = json_decode(runQuote($fakes, quoteRequest(), 'api', '[]')->getContent());
+
+    expect($fakes->created)->toBe([])
+        ->and($body[0]->id)->toBeNull()
+        ->and($body[0]->amount)->toBe(1500)
+        ->and(isset($body[0]->uuid))->toBeFalse();
 });

@@ -6,6 +6,7 @@ use Fleetbase\ExtendedServiceRates\Models\Settings;
 use Fleetbase\ExtendedServiceRates\Orders\QuotePricer;
 use Fleetbase\ExtendedServiceRates\Orders\QuoteSink;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -74,10 +75,41 @@ final class AppendExtendedQuote
 
         /** @var array<string, mixed> $quote */
         $quote = $result['quote'];
+        $kind  = $kind === 'api' ? 'api' : 'internal';
+        if (($result['batch'] ?? false) === true) {
+            return $this->merger->withQuote($request, $kind, $body, self::provisional($quote, $kind));
+        }
         /** @var array<string, mixed> $source */
         $source = $result['source'] ?? [];
         $uuid   = $this->sink->create($subject->company, $quote, ['profile' => $result['profile'] ?? null, 'version' => $result['version'] ?? null, 'source' => $source, 'lines' => $quote['lines'] ?? []], new \DateTimeImmutable(self::QUOTE_LIFETIME));
 
-        return $this->merger->withQuote($request, $kind === 'api' ? 'api' : 'internal', $body, $this->sink->render($subject->company, $uuid));
+        return $this->merger->withQuote($request, $kind, $body, $this->sink->render($subject->company, $uuid));
+    }
+
+    /**
+     * A batch customer's price is for reading only. Nothing is stored, so Fleet-Ops finds no quote to
+     * buy and Ledger makes no invoice. The public API gets no id, because it rejects an unknown one.
+     *
+     * @param array<string, mixed> $quote
+     *
+     * @return array<string, mixed>
+     */
+    private static function provisional(array $quote, string $kind): array
+    {
+        /** @var list<array{name: string, billing_code: ?string, quantity: int, unit_amount: int}> $lines the engine's quote lines */
+        $lines = $quote['lines'] ?? [];
+        $name  = 'Extended Service Rates, billed by the period';
+
+        return [
+            'uuid'              => (string) Str::uuid(),
+            'public_id'         => $kind === 'api' ? null : 'Provisional',
+            'request_id'        => null,
+            'amount'            => $quote['total'],
+            'currency'          => $quote['currency'],
+            'service_rate_name' => $name,
+            'service_name'      => $name,
+            'items'             => array_map(static fn (array $line): array => ['details' => $line['name'], 'amount' => $line['quantity'] * $line['unit_amount'], 'code' => $line['billing_code']], $lines),
+            'meta'              => new \stdClass(),
+        ];
     }
 }

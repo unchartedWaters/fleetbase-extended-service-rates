@@ -66,6 +66,7 @@ final class FleetOpsDoubles
             $table->string('uuid', 191)->nullable();
             $table->string('company_uuid', 191)->nullable();
             $table->string('service_quote_uuid', 191)->nullable();
+            $table->json('meta')->nullable();
         });
         Schema::create('service_quote_items', static function (Blueprint $table): void {
             $table->increments('id');
@@ -193,6 +194,13 @@ final class DoubleOrder extends DoubleModel
     public static array $distanceRefreshed = [];
 
     public static bool $failDistance = false;
+
+    public static ?object $stops = null;
+
+    public function getPayloadAttribute(): ?object
+    {
+        return self::$stops;
+    }
 
     public $timestamps = false;
 

@@ -85,11 +85,30 @@ final class OrderRatings
         return [
             'order_uuid' => $uuid,
             'status'     => $row === null ? 'none' : $row->status,
-            'quote'      => $row === null ? null : $this->quote($row->quote_uuid),
+            'quote'      => $row === null ? null : $this->kept($row) ?? $this->quote($row->quote_uuid),
             'problem'    => $problem,
             'profile'    => $row === null || $row->profile_key === null ? null : ['key' => $row->profile_key, 'version' => $row->profile_version],
             'source'     => $row?->source,
         ];
+    }
+
+    /**
+     * A batch customer's price, kept on the rating instead of a quote.
+     *
+     * @return array{uuid: string, amount: int, currency: string|null, lines: list<array{name: string, code: string|null, amount: int}>}|null
+     */
+    private function kept(OrderRating $row): ?array
+    {
+        if ($row->batch_lines === null) {
+            return null;
+        }
+        $lines = array_map(static fn (array $line): array => [
+            'name'   => $line['name'],
+            'code'   => $line['billing_code'],
+            'amount' => $line['amount'],
+        ], $row->batch_lines);
+
+        return ['uuid' => '', 'amount' => array_sum(array_column($lines, 'amount')), 'currency' => $row->currency, 'lines' => $lines];
     }
 
     /**

@@ -1,5 +1,8 @@
 import { MenuItem, ExtensionComponent, ActionButton } from '@fleetbase/ember-core/contracts';
-import { ROOT } from './utils/route-names';
+
+// The console copies this file into its own tree, so it can't import from the engine by a relative path.
+// Same value as ROOT in utils/route-names.
+const ROOT = 'console.extended-service-rates';
 
 // The console's header item for the admin page. Its id is the extension's name, because the
 // header shows an item only to users who can "{id} see extension" (ember-ui smart-nav-menu), and

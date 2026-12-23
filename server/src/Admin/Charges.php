@@ -16,6 +16,7 @@ use Fleetbase\ExtendedServiceRates\Rating\OrderContext;
 use Fleetbase\ExtendedServiceRates\Rating\RatingFailed;
 use Fleetbase\ExtendedServiceRates\Rating\RatingRequest;
 use Fleetbase\ExtendedServiceRates\Rating\RequestResolver;
+use Fleetbase\ExtendedServiceRates\Store\BatchStore;
 use Fleetbase\ExtendedServiceRates\Store\RatingStore;
 use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 use Fleetbase\ExtendedServiceRates\Store\StoreRefused;
@@ -219,6 +220,10 @@ final class Charges
     {
         $charge = ManualCharge::firstOf(ManualCharge::ofCompany($this->company)->whereKey($uuid))
             ?? throw AdminRefused::notFound();
+        if ($charge->invoice_uuid !== null && $this->invoices !== null) {
+            (new BatchStore($this->company, $this->invoices))->releaseVoided($charge->invoice_uuid);
+            $charge->refresh();
+        }
         if ($charge->invoice_uuid !== null) {
             throw AdminRefused::invalid('charge-billed');
         }

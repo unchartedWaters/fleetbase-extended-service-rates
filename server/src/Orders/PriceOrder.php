@@ -2,7 +2,10 @@
 
 namespace Fleetbase\ExtendedServiceRates\Orders;
 
+use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\OrderRating;
+use Fleetbase\ExtendedServiceRates\Store\StoreContext;
 
 /**
  * Prices a ready order once and attaches the price as a purchased ServiceQuote. The OrderRating
@@ -27,6 +30,7 @@ final class PriceOrder
         private readonly QuotePricer $pricer,
         private readonly QuoteSink $sink,
         ?callable $clock = null,
+        private readonly ?InvoiceGateway $invoices = null,
     ) {
         $this->clock = $clock === null
             ? static fn (): \DateTimeImmutable => new \DateTimeImmutable('now')
@@ -45,7 +49,7 @@ final class PriceOrder
         }
 
         try {
-            if ($subject->alreadyPurchased) {
+            if ($subject->alreadyPurchased && !$this->batchBilled($company, $orderUuid)) {
                 return $this->purchased($company, $orderUuid);
             }
             $result = $this->pricer->price($subject);
@@ -91,6 +95,27 @@ final class PriceOrder
         $version = is_int($result['version'] ?? null) ? $result['version'] : null;
         $source  = is_array($result['source'] ?? null) ? $result['source'] : null;
 
+        if ($this->batchBilled($company, $orderUuid)) {
+            // No quote is bought, so Ledger makes no invoice; BatchStore bills these lines later.
+            $row = $this->record($company, $orderUuid, OrderRating::PRICED, [
+                'batch_lines'     => $quote['lines'] ?? [],
+                'currency'        => $quote['currency'] ?? null,
+                'priced_charges'  => $result['charges'] ?? [],
+                'profile_key'     => $profile,
+                'profile_version' => $version,
+                'source'          => $source,
+            ]);
+            // A quote bought at order creation left a draft invoice behind. Voided only now that the
+            // lines are kept; if that fails, the order stays billed on its own and the batch skips it.
+            try {
+                $this->invoices?->voidDrafts($company, $orderUuid);
+            } catch (\Throwable $failure) {
+                Failure::log($failure, $orderUuid);
+            }
+
+            return $row;
+        }
+
         /** @var OrderRating $row */
         $row = (new OrderRating())->getConnection()->transaction(function () use ($company, $orderUuid, $quote, $meta, $profile, $version, $source): OrderRating {
             $expires = ($this->clock)()->add(new \DateInterval(self::HOLD));
@@ -134,8 +159,18 @@ final class PriceOrder
     private function done(string $company, OrderRating $row): bool
     {
         return $row->status === OrderRating::PRICED
-            && $row->quote_uuid !== null
-            && $this->sink->exists($company, $row->quote_uuid);
+            && ($row->batch_lines !== null || ($row->quote_uuid !== null && $this->sink->exists($company, $row->quote_uuid)));
+    }
+
+    private function batchBilled(string $company, string $orderUuid): bool
+    {
+        $order    = (new StoreContext($company))->order($orderUuid);
+        $customer = $order->customer_uuid ?? null;
+
+        // Money already taken at checkout stays outside the batch, which would ask for it again.
+        return is_string($customer)
+            && !$this->sink->paidAtCheckout($company, $orderUuid)
+            && Customer::ofCompany($company)->where('customer_uuid', $customer)->whereNotNull('billing_schedule')->exists();
     }
 
     /**
@@ -168,7 +203,7 @@ final class PriceOrder
     private function record(string $company, string $orderUuid, string $status, array $fields): OrderRating
     {
         $values = array_merge(
-            ['quote_uuid' => null, 'problem_key' => null, 'problem_params' => null, 'source' => null, 'profile_key' => null, 'profile_version' => null],
+            ['quote_uuid' => null, 'batch_lines' => null, 'currency' => null, 'priced_charges' => null, 'problem_key' => null, 'problem_params' => null, 'source' => null, 'profile_key' => null, 'profile_version' => null],
             $fields,
             ['status' => $status],
         );

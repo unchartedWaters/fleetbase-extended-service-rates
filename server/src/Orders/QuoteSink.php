@@ -43,4 +43,9 @@ interface QuoteSink
      * @return array<string, mixed>
      */
     public function render(string $company, string $quoteUuid): array;
+
+    /**
+     * Whether the order's quote was already paid for through Fleet-Ops' Stripe checkout.
+     */
+    public function paidAtCheckout(string $company, string $orderUuid): bool;
 }
