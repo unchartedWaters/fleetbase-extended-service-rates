@@ -7,6 +7,7 @@ use Fleetbase\ExtendedServiceRates\Billing\BatchInvoice;
 use Fleetbase\ExtendedServiceRates\Billing\BillingPeriod;
 use Fleetbase\ExtendedServiceRates\Invoices\BatchGuard;
 use Fleetbase\ExtendedServiceRates\Invoices\LateCharges;
+use Fleetbase\ExtendedServiceRates\Models\Batch;
 use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\OrderRating;
@@ -41,7 +42,8 @@ beforeEach(function () {
 
         return (new PriceOrder(new FleetOpsOrderSource(), FleetOpsDoubles::pricer(fn () => $this->priced), $sink, null, $this->ledger))->handle($this->company, $this->order);
     };
-    $this->store = new BatchStore($this->company, $this->ledger);
+    $sink        = new FleetOpsQuoteSink(FleetOpsDoubles::QUOTE, FleetOpsDoubles::ITEM, FleetOpsDoubles::ORDER);
+    $this->store = new BatchStore($this->company, $this->ledger, new PriceOrder(new FleetOpsOrderSource(), FleetOpsDoubles::pricer(fn () => $this->priced), $sink, null, $this->ledger));
 });
 
 function march2027(int $month = 3): BillingPeriod
@@ -296,4 +298,41 @@ test('an order paid at checkout is not billed a second time by the batch', funct
     $row = ($this->price)();
 
     expect($row->batch_lines)->toBeNull()->and($this->ledger->calls)->toBe([])->and(invoiceFor($this)->lines)->toBe([]);
+});
+
+// The customer API (POST customers/orders) fires no OrderReady, so its orders are priced here.
+function collecting(object $test, ?string $schedule = 'monthly'): BatchStore
+{
+    Customer::ofCompany($test->company)->whereKey($test->row->uuid)->update(['billing_schedule' => $schedule]);
+    $sink = new FleetOpsQuoteSink(FleetOpsDoubles::QUOTE, FleetOpsDoubles::ITEM, FleetOpsDoubles::ORDER);
+
+    return new BatchStore($test->company, $test->ledger, new PriceOrder(new FleetOpsOrderSource(), FleetOpsDoubles::pricer(fn () => $test->priced), $sink, null, $test->ledger));
+}
+
+test('a completed order that was never priced joins the batch when it is collected', function () {
+    $found = collecting($this)->collect($this->customer, march2027());
+
+    expect(array_column($found['shipments'], 'id'))->toBe([$this->order])
+        ->and($this->ledger->calls)->toBe([['voidDrafts', $this->order]]);
+});
+
+test('collecting prices nothing for a customer billed per order, or for an order from before the period', function (?string $schedule, int $month) {
+    $found = collecting($this, $schedule)->collect($this->customer, march2027($month));
+
+    expect($found['shipments'])->toBe([])
+        ->and($this->ledger->calls)->toBe([])
+        ->and(FleetOpsDoubles::ORDER::$purchases)->toBe([]);
+})->with([[null, 3], ['monthly', 4]]);
+
+test('once a customer has a batch, an order completed after its period closed is still priced', function () {
+    // February's batch exists, so March onwards is billed by the period, and April collects March's straggler.
+    Batch::createWith(['company_uuid' => $this->company, 'customer_uuid' => $this->customer, 'period_start' => '2027-03-01', 'period_end' => '2027-04-01', 'currency' => 'USD', 'total' => 0, 'lines' => []]);
+
+    expect(array_column(collecting($this)->collect($this->customer, march2027(4))['shipments'], 'id'))->toBe([$this->order]);
+});
+
+test('an order whose pricing failed is tried again when the batch is collected', function () {
+    OrderRating::createWith(['company_uuid' => $this->company, 'order_uuid' => $this->order, 'status' => OrderRating::FAILED, 'problem_key' => 'x']);
+
+    expect(array_column(collecting($this)->collect($this->customer, march2027())['shipments'], 'id'))->toBe([$this->order]);
 });

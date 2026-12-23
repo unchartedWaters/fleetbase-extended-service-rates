@@ -7,9 +7,13 @@ use Fleetbase\ExtendedServiceRates\Billing\BillingPeriod;
 use Fleetbase\ExtendedServiceRates\Invoices\InvoiceGateway;
 use Fleetbase\ExtendedServiceRates\Models\Batch;
 use Fleetbase\ExtendedServiceRates\Models\BatchShipment;
+use Fleetbase\ExtendedServiceRates\Models\Customer;
 use Fleetbase\ExtendedServiceRates\Models\ManualCharge;
 use Fleetbase\ExtendedServiceRates\Models\OrderRating;
 use Fleetbase\ExtendedServiceRates\Models\ProfileVersion;
+use Fleetbase\ExtendedServiceRates\Orders\DistanceRefresh;
+use Fleetbase\ExtendedServiceRates\Orders\PriceOrder;
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Config;
 
 /**
@@ -22,7 +26,7 @@ final class BatchStore
 {
     private readonly StoreContext $context;
 
-    public function __construct(string $company, private readonly ?InvoiceGateway $invoices)
+    public function __construct(string $company, private readonly ?InvoiceGateway $invoices, private readonly ?PriceOrder $pricing = null)
     {
         $this->context = new StoreContext($company);
     }
@@ -67,6 +71,7 @@ final class BatchStore
                 $orders[self::text($order->uuid)] = $at;
             }
         }
+        $this->priceUnpriced($customer, $orders, $period);
         $query = OrderRating::ofCompany($company)->where('status', OrderRating::PRICED);
         $query->getQuery()->whereIn('order_uuid', array_keys($orders))->whereNotNull('batch_lines')->orderBy('order_uuid');
         $ratings = [];
@@ -114,6 +119,34 @@ final class BatchStore
         }
 
         return ['shipments' => $shipments, 'charges' => $late];
+    }
+
+    /**
+     * Prices a batch customer's orders that have no price yet: the customer API fires no OrderReady,
+     * and a failed pricing gets another try. Goes back to the customer's first batch, or this period
+     * before there is one, so orders from before they were billed by the period stay as they are.
+     *
+     * @param array<string, \DateTimeImmutable> $orders completed orders, by when they happened
+     */
+    private function priceUnpriced(string $customer, array $orders, BillingPeriod $period): void
+    {
+        $company  = $this->context->company;
+        $schedule = Customer::ofCompany($company)->where('customer_uuid', $customer);
+        $schedule->getQuery()->whereNotNull('billing_schedule');
+        if (!$schedule->exists()) {
+            return;
+        }
+        $batches = Batch::ofCompany($company)->where('customer_uuid', $customer);
+        $batches->getQuery()->orderBy('period_start');
+        $first = Batch::firstOf($batches)?->period_start;
+        $from  = $first === null ? $period->start : min($period->start, $this->localTime($first));
+        $due   = array_keys(array_filter($orders, static fn (\DateTimeImmutable $at): bool => $at >= $from));
+        $rated = OrderRating::ofCompany($company)->where('status', OrderRating::PRICED);
+        $rated->getQuery()->whereIn('order_uuid', $due);
+        foreach (array_diff($due, array_map(static fn (OrderRating $rating): string => $rating->order_uuid, OrderRating::listOf($rated))) as $order) {
+            (new DistanceRefresh())->fillMissing($company, $order);
+            ($this->pricing ?? Container::getInstance()->make(PriceOrder::class))->handle($company, $order);
+        }
     }
 
     /**

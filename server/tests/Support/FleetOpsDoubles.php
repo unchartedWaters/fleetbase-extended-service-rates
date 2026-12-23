@@ -195,6 +195,13 @@ final class DoubleOrder extends DoubleModel
 
     public static bool $failDistance = false;
 
+    public static ?object $stops = null;
+
+    public function getPayloadAttribute(): ?object
+    {
+        return self::$stops;
+    }
+
     public $timestamps = false;
 
     protected $primaryKey = 'uuid';
